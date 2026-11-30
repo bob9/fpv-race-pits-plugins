@@ -1,0 +1,40 @@
+{
+  "$comment": "The fpv-race-pits plugin registry. Built by scripts/build-registry.py from plugins/*: don't edit by hand.",
+  "plugins": [
+    {
+      "id": "dev.fpvracepits.lap-ticker",
+      "name": "Lap ticker",
+      "version": "1.0.0",
+      "author": "fpv-race-pits",
+      "description": "A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel.",
+      "capabilities": [
+        "events",
+        "ui"
+      ],
+      "permissions": [],
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.lap-ticker-1.0.0.zip",
+      "sha256": "499653e974591b43c33355b8c2bc3749c80eb00ba0581ec292c06dd7161be5ab",
+      "homepage": "https://fpv-race-pits.com",
+      "verified": true,
+      "runtime": "node"
+    },
+    {
+      "id": "dev.fpvracepits.race-log",
+      "name": "Race log (CSV)",
+      "version": "1.0.0",
+      "author": "fpv-race-pits",
+      "description": "Writes every lap to a spreadsheet-friendly CSV file in the plugin's data folder. A small Python example.",
+      "capabilities": [
+        "events"
+      ],
+      "permissions": [
+        "files"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.race-log-1.0.0.zip",
+      "sha256": "1fbee46188154c47803781443c9df77ec0d4f64e615acf94b9524696ee02c4eb",
+      "homepage": "https://fpv-race-pits.com",
+      "verified": true,
+      "runtime": "python3"
+    }
+  ]
+}

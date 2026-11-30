@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "title": "fpv-race-pits plugin manifest (plugin.json)",
+  "description": "See docs/plugins/README.md. Protocol 1.1.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "capabilities"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "manifestVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$",
+      "maxLength": 128,
+      "description": "Lowercase reverse-DNS, e.g. com.example.my-plugin."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "description": "Semver."
+    },
+    "author": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string",
+      "description": "png/svg path in the plugin folder."
+    },
+    "minHostVersion": {
+      "type": "string"
+    },
+    "protocol": {
+      "type": "string",
+      "pattern": "^1(\\.[0-9]+)?$"
+    },
+    "transport": {
+      "enum": [
+        "stdio",
+        "websocket"
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "run"
+      ],
+      "properties": {
+        "run": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(default|windows|darwin|linux|freebsd)(-(amd64|arm64|386|arm))?$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "command"
+                ],
+                "properties": {
+                  "command": {
+                    "type": "string"
+                  },
+                  "args": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "timer",
+          "events",
+          "race-format",
+          "points",
+          "voice",
+          "ai",
+          "audio",
+          "video-source",
+          "video-processor",
+          "ui",
+          "platform",
+          "hardware",
+          "event-sync",
+          "scene-source"
+        ]
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "network",
+          "serial",
+          "files",
+          "video",
+          "audio",
+          "store.write",
+          "store.read",
+          "notifications",
+          "sync.write"
+        ]
+      }
+    },
+    "networkHosts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Hosts net.fetch may reach; needs the network permission."
+    },
+    "subscribe": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "publish": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "JSON Schema subset (root type object). format password or writeOnly = secret."
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "static": {
+          "type": "string"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "placement": {
+                "enum": [
+                  "operator",
+                  "stage",
+                  "overlay",
+                  "setup",
+                  "widget"
+                ]
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9-]{0,63}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "paramsSchema": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "contributes": {
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "section": {
+                "enum": [
+                  "main",
+                  "tools",
+                  "event",
+                  "settings"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "form": {
+                "type": "object"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sceneSources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "url"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "http(s) template with {eventId} {raceId} {roundId} {classId} {clubId} {heat} {baseUrl} and scenes.variables."
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7680
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7680
+              },
+              "transparent": {
+                "type": "boolean"
+              },
+              "slots": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "starting-soon",
+                    "up-next",
+                    "lineup",
+                    "race",
+                    "results",
+                    "leaderboard",
+                    "qualifying",
+                    "bracket",
+                    "podium",
+                    "break",
+                    "ending"
+                  ]
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sceneProfiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "slots"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "appliesTo": {
+                "type": "object",
+                "properties": {
+                  "raceTypes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "practice",
+                        "qualifying",
+                        "time-trials",
+                        "finals",
+                        "any"
+                      ]
+                    }
+                  },
+                  "classes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "slots": {
+                "type": "object",
+                "propertyNames": {
+                  "enum": [
+                    "starting-soon",
+                    "up-next",
+                    "lineup",
+                    "race",
+                    "results",
+                    "leaderboard",
+                    "qualifying",
+                    "bracket",
+                    "podium",
+                    "break",
+                    "ending"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "feeds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "description",
+              "action"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "read",
+                  "stream",
+                  "events:write",
+                  "pilots:write",
+                  "race-control",
+                  "laps:write",
+                  "results:write",
+                  "timers",
+                  "video",
+                  "broadcast",
+                  "audio",
+                  "ai",
+                  "elrs",
+                  "sync",
+                  "plugins",
+                  "settings",
+                  "admin"
+                ]
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "destructive": {
+                "type": "boolean"
+              },
+              "consent": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "webhooks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "syncProvider": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "remoteNoun": {
+              "type": "string"
+            },
+            "pushesResults": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

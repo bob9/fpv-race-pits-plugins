@@ -1,0 +1,32 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.examples.lap-logger",
+  "name": "Lap Logger (Go)",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "Logs every lap and publishes a running lap count.",
+  "license": "MIT",
+  "minHostVersion": "0.1.0",
+  "protocol": "1",
+  "entry": {
+    "run": {
+      "windows": "bin/lap-logger.exe",
+      "default": "bin/lap-logger"
+    }
+  },
+  "capabilities": ["events"],
+  "permissions": [],
+  "subscribe": ["race.lap", "race.start"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "prefix": {
+        "type": "string",
+        "title": "Log prefix",
+        "description": "Text put in front of each log line.",
+        "default": ""
+      }
+    }
+  }
+}

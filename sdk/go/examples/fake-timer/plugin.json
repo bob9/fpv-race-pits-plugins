@@ -1,0 +1,27 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.examples.fake-timer",
+  "name": "Fake Timer (Go)",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "A timer that generates random gate passes. For testing without hardware.",
+  "license": "MIT",
+  "minHostVersion": "0.1.0",
+  "protocol": "1",
+  "entry": {
+    "run": {
+      "windows": "bin/fake-timer.exe",
+      "default": "bin/fake-timer"
+    }
+  },
+  "capabilities": ["timer"],
+  "permissions": [],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "minLapSeconds": { "type": "number", "title": "Shortest lap (s)", "default": 8, "minimum": 0.01 },
+      "maxLapSeconds": { "type": "number", "title": "Longest lap (s)", "default": 20, "minimum": 0.01 }
+    }
+  }
+}

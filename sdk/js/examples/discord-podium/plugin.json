@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.example.discord-podium",
+  "name": "Discord podium",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "Posts the podium of every confirmed race to your Discord channel. An example plugin: settings with a secret, net.fetch to one listed host, a notification, an action and an AI agent tool.",
+  "license": "MIT",
+  "protocol": "1.1",
+  "entry": { "run": { "default": { "command": "node", "args": ["main.mjs"] } } },
+  "capabilities": ["events"],
+  "permissions": ["network", "notifications", "store.read"],
+  "networkHosts": ["discord.com", "discordapp.com"],
+  "subscribe": ["race.result"],
+  "settings": {
+    "type": "object",
+    "x-order": ["webhookUrl", "onlyFinals", "message"],
+    "required": ["webhookUrl"],
+    "properties": {
+      "webhookUrl": { "type": "string", "format": "password", "title": "Discord webhook address",
+        "description": "In Discord: channel settings → Integrations → Webhooks → Copy webhook URL.", "pattern": "^https://(discord|discordapp)\\.com/api/webhooks/" },
+      "onlyFinals": { "type": "boolean", "title": "Only post finals", "default": false },
+      "message": { "type": "string", "title": "Heading", "default": "🏁 Podium", "maxLength": 80 }
+    }
+  },
+  "actions": [
+    { "name": "post-podium", "title": "Post a podium now", "description": "Posts the podium of a race (default: the last confirmed one).",
+      "paramsSchema": { "type": "object", "properties": { "raceId": { "type": "string", "title": "Race id (optional)" } } } },
+    { "name": "test", "title": "Send a test message", "description": "Checks the webhook works." }
+  ],
+  "contributes": {
+    "tools": [
+      { "name": "post_podium", "description": "Post the podium of a race (default: the last confirmed race) to the club's Discord channel.", "action": "post-podium", "scope": "broadcast", "consent": true }
+    ]
+  }
+}

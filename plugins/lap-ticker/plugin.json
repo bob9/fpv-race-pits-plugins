@@ -1,0 +1,43 @@
+{
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.lap-ticker",
+  "name": "Lap ticker",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel.",
+  "homepage": "https://fpv-race-pits.com",
+  "license": "MIT",
+  "protocol": "1",
+  "entry": {
+    "run": { "default": { "command": "node", "args": ["main.mjs"] } }
+  },
+  "capabilities": ["events", "ui"],
+  "permissions": [],
+  "subscribe": ["race.lap", "race.state"],
+  "settings": {
+    "type": "object",
+    "x-order": ["title", "rows", "showLapTimes", "highlight"],
+    "properties": {
+      "title": { "type": "string", "title": "Panel title", "description": "Shown at the top of the ticker.", "default": "Lap ticker", "minLength": 1, "maxLength": 40 },
+      "rows": { "type": "integer", "title": "Laps to show", "description": "Older laps scroll off the bottom.", "default": 8, "minimum": 3, "maximum": 30 },
+      "showLapTimes": { "type": "boolean", "title": "Show lap times", "default": true },
+      "highlight": {
+        "type": "string",
+        "title": "Highlight",
+        "enum": ["personal-best", "event-best", "none"],
+        "x-enumNames": ["Personal bests", "Event bests only", "Nothing"],
+        "default": "personal-best"
+      }
+    }
+  },
+  "ui": {
+    "static": "ui",
+    "panels": [
+      { "id": "ticker", "title": "Lap ticker", "path": "index.html", "placement": "operator", "width": 480, "height": 360, "icon": "stopwatch" }
+    ]
+  },
+  "actions": [
+    { "name": "snapshot", "title": "Current ticker", "description": "Returns the laps the ticker is showing." },
+    { "name": "clear", "title": "Clear the ticker", "description": "Forgets every lap shown so far." }
+  ]
+}

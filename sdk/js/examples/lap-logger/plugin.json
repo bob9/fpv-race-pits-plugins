@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.examples.lap-logger-js",
+  "name": "Lap Logger (JavaScript)",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "Logs every lap and publishes a running lap count. Node.js example.",
+  "license": "MIT",
+  "protocol": "1",
+  "entry": {
+    "run": { "default": { "command": "node", "args": ["main.mjs"] } }
+  },
+  "capabilities": ["events"],
+  "subscribe": ["race.lap", "race.start"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "prefix": { "type": "string", "title": "Log prefix", "default": "" }
+    }
+  }
+}

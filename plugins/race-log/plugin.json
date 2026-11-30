@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.race-log",
+  "name": "Race log (CSV)",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "Writes every lap to a spreadsheet-friendly CSV file in the plugin's data folder. A small Python example.",
+  "homepage": "https://fpv-race-pits.com",
+  "license": "MIT",
+  "protocol": "1",
+  "entry": {
+    "run": {
+      "windows": { "command": "python", "args": ["main.py"] },
+      "default": { "command": "python3", "args": ["main.py"] }
+    }
+  },
+  "capabilities": ["events"],
+  "permissions": ["files"],
+  "subscribe": ["race.lap"],
+  "settings": {
+    "type": "object",
+    "x-order": ["fileName", "separator", "includeHoleshot"],
+    "properties": {
+      "fileName": { "type": "string", "title": "File name", "description": "Saved in the plugin's data folder.", "default": "laps.csv", "pattern": "^[A-Za-z0-9._-]+\\.csv$", "maxLength": 64 },
+      "separator": { "type": "string", "title": "Separator", "enum": [",", ";", "tab"], "x-enumNames": ["Comma", "Semicolon", "Tab"], "default": "," },
+      "includeHoleshot": { "type": "boolean", "title": "Include holeshots", "description": "Also log the pass that starts lap 1.", "default": false }
+    }
+  },
+  "actions": [
+    { "name": "summary", "title": "File summary", "description": "Where the file is and how many laps it holds." }
+  ]
+}
