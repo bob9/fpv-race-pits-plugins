@@ -33,10 +33,12 @@ import queue
 import sys
 import threading
 import traceback
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
-PROTOCOL_VERSION = "1.1"
+PROTOCOL_VERSION = "1.2"
 PROTOCOL_MAJOR = 1
 
 # Error codes (PROTOCOL.md §8).
@@ -72,6 +74,15 @@ class RPCError(Exception):
         if self.data is not None:
             e["data"] = self.data
         return e
+
+
+class APIError(Exception):
+    """A refused REST request: status and the problem (RFC 9457) the app answered."""
+
+    def __init__(self, status: int, problem: dict):
+        super().__init__(f"{status} {problem.get('code', '')} {problem.get('detail', '')}".strip())
+        self.status = status
+        self.problem = problem
 
 
 def match_topic(pattern: str, topic: str) -> bool:
@@ -226,6 +237,119 @@ class Plugin:
     def fetch(self, url: str, method: str = "GET", headers: Optional[dict] = None, body: Optional[str] = None) -> dict:
         """HTTP through fpv-race-pits (needs "network" and the host in networkHosts)."""
         return self.call("net.fetch", {"url": url, "method": method, "headers": headers or {}, "body": body or ""})
+
+    # ---- 1.2: REST with the plugin's own token, storage, reports, sign-in -----
+
+    def api(self, method: str, path: str, body: Any = None) -> Any:
+        """The fpv-race-pits REST API with the plugin's own token (its plugin.json "apiScopes").
+
+        Returns the decoded JSON. A refused request raises APIError (status, problem); a 401 gets
+        a new token (api.refresh) and is tried once more."""
+        for attempt in range(2):
+            a = getattr(self, "_api", None) or ((self.init or {}).get("host") or {}).get("api")
+            if not a or not a.get("url") or not a.get("token"):
+                raise APIError(0, {"detail": "no REST access: declare apiScopes in plugin.json"})
+            data = None if body is None else json.dumps(body).encode("utf-8")
+            req = urllib.request.Request(a["url"].rstrip("/") + "/" + path.lstrip("/"), data=data, method=method)
+            req.add_header("Authorization", "Bearer " + a["token"])
+            req.add_header("Accept", "application/json")
+            if data is not None:
+                req.add_header("Content-Type", "application/json")
+            try:
+                with urllib.request.urlopen(req, timeout=60) as res:
+                    raw = res.read()
+                    return json.loads(raw) if raw else None
+            except urllib.error.HTTPError as e:
+                raw = e.read()
+                if e.code == 401 and attempt == 0:
+                    try:
+                        self.refresh_api()
+                        continue
+                    except RPCError:
+                        pass
+                try:
+                    problem = json.loads(raw) if raw else {}
+                except ValueError:
+                    problem = {"detail": raw.decode("utf-8", "replace")}
+                raise APIError(e.code, problem) from None
+        return None
+
+    def refresh_api(self) -> dict:
+        """A new REST token (the old one stops working)."""
+        self._api = self.call("api.refresh", {})
+        return self._api
+
+    def kv_get(self, collection: str, id: str, event_id: Optional[str] = None) -> dict:
+        """A stored document: {collection, id, eventId, version, updatedAt, data}. Raises RPCError NOT_FOUND."""
+        return self.call("kv.get", {"collection": collection, "id": id, "eventId": event_id or ""})
+
+    def kv_put(self, collection: str, id: str, data: Any, event_id: Optional[str] = None, version: Optional[int] = None) -> int:
+        """Store a document (event_id: deleted with the event; version 0: must not exist yet). Returns its version."""
+        p = {"collection": collection, "id": id, "eventId": event_id or "", "data": data}
+        if version is not None:
+            p["version"] = version
+        return self.call("kv.put", p)["version"]
+
+    def kv_delete(self, collection: str, id: str, event_id: Optional[str] = None, version: Optional[int] = None) -> None:
+        p = {"collection": collection, "id": id, "eventId": event_id or ""}
+        if version is not None:
+            p["version"] = version
+        self.call("kv.delete", p)
+
+    def kv_list(self, collection: str, event_id: Optional[str] = None) -> List[dict]:
+        out: List[dict] = []
+        after = ""
+        while True:
+            page = self.call("kv.list", {"collection": collection, "eventId": event_id or "", "after": after})
+            out.extend(page.get("docs") or [])
+            if not page.get("next"):
+                return out
+            after = page["next"]
+
+    def report_sync(self, **report: Any) -> Any:
+        """name, connected, waiting, lastSyncAt, state (synced|sending|waiting|problem|not-connected), summary, destinations."""
+        return self.call("sync.report", report)
+
+    def report_health(self, items: List[dict]) -> Any:
+        """[{key, name, state: ok|warn|error|off, detail, href}] — kept 2 minutes."""
+        return self.call("health.report", {"items": items})
+
+    def auth_loopback(self, label: str, port: int = 0) -> dict:
+        """Start a sign-in that comes back to this computer: {callbackUrl, state}. port: the action's _caller.port."""
+        return self.call("auth.loopback", {"label": label, "port": port})
+
+    def set_ui_state(self, **values: Any) -> Any:
+        """Values the app's screens read (slot and command "when"s); None removes a key."""
+        return self.call("ui.setState", values)
+
+    def destinations(self, event_id: str) -> dict:
+        """Where an event's results go: {destinations: [{id, label, connected, chosen}]}."""
+        return self.call("destinations.get", {"eventId": event_id})
+
+    def on_resume(self, fn):
+        """Offline mode went off: send what waited."""
+        def wrapped(_params):
+            host = (self.init or {}).get("host")
+            if host is not None:
+                host["offline"] = False
+            return fn()
+        self.handle("netmode.resume", wrapped)
+        return fn
+
+    def on_auth_callback(self, fn):
+        """fn({state, code, query, _caller}) -> {ok, message, to}: the browser came back from auth_loopback."""
+        self.handle("auth.callback", fn)
+        return fn
+
+    def on_adopted(self, fn):
+        """Once, after the host handed over the built-in predecessor's data (it is in KV now)."""
+        self.handle("migrate.adopted", fn)
+        return fn
+
+    @property
+    def offline(self) -> bool:
+        """Offline mode as the host last said."""
+        return bool(((self.init or {}).get("host") or {}).get("offline"))
 
     # ---- timer helper --------------------------------------------------
 

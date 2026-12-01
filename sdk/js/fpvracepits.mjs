@@ -17,7 +17,7 @@
 
 import { createInterface } from "node:readline";
 
-export const PROTOCOL_VERSION = "1.1";
+export const PROTOCOL_VERSION = "1.2";
 export const PROTOCOL_MAJOR = 1;
 
 export const ErrorCodes = Object.freeze({
@@ -170,6 +170,102 @@ export class Plugin {
   }
   registerPanel(panel) {
     return this.call("ui.registerPanel", panel);
+  }
+
+  // ---- protocol 1.2 ----
+
+  /**
+   * The fpv-race-pits REST API with the plugin's own token (its plugin.json "apiScopes"):
+   * await p.api("GET", "/events"). Throws an Error with .status and .problem when refused;
+   * a 401 gets a new token (api.refresh) and tries once more.
+   */
+  async api(method, path, body) {
+    for (let attempt = 0; ; attempt++) {
+      const a = this._api ?? this.init?.host?.api;
+      if (!a?.url || !a?.token) throw new Error("no REST access: declare apiScopes in plugin.json");
+      const headers = { Authorization: `Bearer ${a.token}`, Accept: "application/json" };
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      const res = await fetch(a.url.replace(/\/+$/, "") + "/" + path.replace(/^\/+/, ""), {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await res.text();
+      let data = text;
+      try { data = text ? JSON.parse(text) : undefined; } catch { /* not JSON */ }
+      if (res.status === 401 && attempt === 0) {
+        try { await this.refreshApi(); continue; } catch { /* fall through */ }
+      }
+      if (!res.ok) {
+        const err = new Error(`${res.status} ${data?.code ?? ""} ${data?.detail ?? ""}`.trim());
+        err.status = res.status;
+        err.problem = data;
+        throw err;
+      }
+      return data;
+    }
+  }
+  /** A new REST token (the old one stops working). */
+  async refreshApi() {
+    this._api = await this.call("api.refresh", {});
+    return this._api;
+  }
+  /** Plugin storage in the app database. opts: {eventId} (deleted with the event), {version} (0 = must not exist). */
+  kvGet(collection, id, { eventId } = {}) {
+    return this.call("kv.get", { collection, id, eventId });
+  }
+  kvPut(collection, id, data, { eventId, version } = {}) {
+    return this.call("kv.put", { collection, id, eventId, version, data });
+  }
+  kvDelete(collection, id, { eventId, version } = {}) {
+    return this.call("kv.delete", { collection, id, eventId, version });
+  }
+  async kvList(collection, { eventId } = {}) {
+    const out = [];
+    let after;
+    for (;;) {
+      const page = await this.call("kv.list", { collection, eventId, after });
+      out.push(...(page.docs ?? []));
+      if (!page.next) return out;
+      after = page.next;
+    }
+  }
+  /** {name, connected, waiting, lastSyncAt, state: synced|sending|waiting|problem|not-connected, summary, destinations} */
+  reportSync(report) {
+    return this.call("sync.report", report);
+  }
+  /** Health lines (kept 2 minutes): [{key, name, state: ok|warn|error|off, detail, href}]. */
+  reportHealth(items) {
+    return this.call("health.report", { items: items ?? [] });
+  }
+  /** Start a sign-in that comes back to this computer → {callbackUrl, state}. port: the action's _caller.port. */
+  authLoopback(label, port) {
+    return this.call("auth.loopback", { label, port });
+  }
+  /** Values the app's screens read (slot and command "when"s); null removes a key. */
+  setUIState(values) {
+    return this.call("ui.setState", values);
+  }
+  /** Where an event's results go: {destinations: [{id, label, connected, chosen}]}. */
+  destinations(eventId) {
+    return this.call("destinations.get", { eventId });
+  }
+  /** Offline mode went off: send what waited. */
+  onResume(fn) {
+    this.handle("netmode.resume", async () => {
+      if (this.init?.host) this.init.host.offline = false;
+      await fn();
+    });
+  }
+  /** The browser came back from authLoopback: fn({state, code, query, _caller}) → {ok, message, to}. */
+  onAuthCallback(fn) {
+    this.handle("auth.callback", fn);
+  }
+  /** Once, after the host handed over the built-in predecessor's data (it is in KV now). */
+  onAdopted(fn) {
+    this.handle("migrate.adopted", fn);
+  }
+  /** Offline mode as the host last said. */
+  get offline() {
+    return !!this.init?.host?.offline;
   }
 
   // ---- timer helper ----

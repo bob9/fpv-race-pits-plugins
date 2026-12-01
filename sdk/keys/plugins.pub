@@ -1,0 +1,16 @@
+# fpv-race-pits plugin signing keys (minisign public keys). The app has the same list built in.
+#
+# A package from this registry counts as signed ("Checked by fpv-race-pits") only when its .minisig verifies with
+# one of these keys and its trusted comment is exactly:
+#
+#   plugin:<id> <version> <os>-<arch> sha256:<hex of the zip>
+#
+# This is NOT the app's release key: a plugin-signing mistake can't sign an app update, and the other way round.
+# scripts/sign-packages.py only signs with a key listed here (an app would refuse any other key), and
+# `minisign -V -P <key> -m <zip> -x <zip>.<os>-<arch>.minisig` checks a package by hand.
+#
+# One key per line: the base64 line of a minisign .pub file. Lines starting with # are comments. When rotating,
+# keep the old key listed until every package signed with it has been re-signed.
+#
+# No key yet: until the maintainers add one (docs/maintainers.md), packages are published unsigned and the app
+# installs them as "Not checked".

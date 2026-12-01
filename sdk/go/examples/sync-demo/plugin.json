@@ -1,0 +1,34 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.examples.sync-demo",
+  "name": "Sync demo (Go)",
+  "version": "1.0.0",
+  "author": "fpv-race-pits",
+  "description": "Protocol 1.2 example: reads events through the REST API with its own token, keeps its state in plugin storage, reports its sync and health, signs in through this computer's browser and sends results only where the race director wants them.",
+  "license": "MIT",
+  "minHostVersion": "2.0.0",
+  "protocol": "1.2",
+  "entry": {
+    "run": {
+      "windows": "bin/sync-demo.exe",
+      "default": "bin/sync-demo"
+    }
+  },
+  "capabilities": ["events", "platform", "event-sync"],
+  "permissions": [],
+  "apiScopes": ["read"],
+  "subscribe": ["network.mode"],
+  "actions": [
+    { "name": "probe", "title": "Check REST access", "description": "Reads the events with the plugin's token, and tries an admin route it may not use." },
+    { "name": "connect", "title": "Connect", "description": "Starts a sign-in that comes back to this computer." },
+    { "name": "kv", "title": "Plugin storage", "hidden": true }
+  ],
+  "contributes": {
+    "syncProvider": { "name": "Sync demo", "remoteNoun": "event", "pushesResults": true },
+    "destinations": [{ "id": "demo", "name": "Demo results site" }],
+    "commands": [{ "id": "probe", "label": "Sync demo: check REST access", "action": "probe" }],
+    "slots": [{ "slot": "events.list.actions", "kind": "button", "label": "Sync demo", "action": "probe", "when": "linked" }]
+  },
+  "adopt": { "collections": { "demo-legacy": "legacy" } }
+}

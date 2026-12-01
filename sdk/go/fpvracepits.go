@@ -70,6 +70,7 @@ type Plugin struct {
 	shutOnce   sync.Once
 	ready      chan struct{}
 	readyOnce  sync.Once
+	api        *APIClient // 1.2: REST with the plugin's own token (v12.go)
 }
 
 // New creates a plugin. Register handlers, then call Run.

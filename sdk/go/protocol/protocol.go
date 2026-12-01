@@ -1,4 +1,4 @@
-// Package protocol defines the fpv-race-pits plugin protocol v1: method names,
+// Package protocol defines the fpv-race-pits plugin protocol v1 (1.2): method names,
 // capability and permission identifiers, and the JSON shapes of every
 // message. It is the single source of truth shared by the host
 // (internal/plugin) and the Go SDK. The normative spec is
@@ -15,9 +15,9 @@ import (
 // Version is the protocol version this package implements ("major.minor").
 // Majors are incompatible; minors only add optional fields/methods.
 const (
-	Version = "1.1"
+	Version = "1.2"
 	Major   = 1
-	Minor   = 1
+	Minor   = 2
 )
 
 // ParseVersion splits "major.minor" (a bare "major" means minor 0).
@@ -78,6 +78,22 @@ const (
 	MethodUINotify     = "ui.notify"     // needs the "notifications" permission
 	MethodFeedsPublish = "feeds.publish" // a feed declared in contributes.feeds
 	MethodNetFetch     = "net.fetch"     // "network" permission + a host in networkHosts
+
+	// 1.2: the plugin's own storage in the app database (kv.*), a fresh REST
+	// token, offline-mode and health reports, a sign-in through this
+	// computer's browser, and values the app's screens read (ui.setState).
+	MethodKVGet        = "kv.get"
+	MethodKVPut        = "kv.put"
+	MethodKVDelete     = "kv.delete"
+	MethodKVList       = "kv.list"
+	MethodAPIRefresh   = "api.refresh"
+	MethodSyncReport   = "sync.report"   // notification or request
+	MethodHealthReport = "health.report" // notification or request
+	MethodAuthLoopback = "auth.loopback"
+	MethodUISetState   = "ui.setState"
+	// MethodDestinationsGet reads which of the plugin's results destinations
+	// an event's results go to ("Results go to", chosen per event).
+	MethodDestinationsGet = "destinations.get"
 )
 
 // Host → plugin capability requests.
@@ -122,6 +138,14 @@ const (
 
 	// 1.1: an inbound webhook declared in contributes.webhooks arrived.
 	MethodWebhookPrefix = "webhook." // "webhook.<id>"
+
+	// 1.2 (host → plugin).
+	MethodNetmodeResume  = "netmode.resume"  // notification: offline mode went off, send what waits
+	MethodAuthCallback   = "auth.callback"   // request: the browser came back from a sign-in (AuthCallbackParams)
+	MethodMigrateAdopted = "migrate.adopted" // notification: the one-time data handover is done (AdoptedParams)
+	// MethodDestinationsChanged (notification, DestinationsResult): the race
+	// director changed where an event's results go.
+	MethodDestinationsChanged = "destinations.changed"
 )
 
 // ---- capabilities & permissions --------------------------------------------
@@ -237,6 +261,31 @@ type HostInfo struct {
 	// APIURL is the host's local HTTP base URL (e.g. "http://127.0.0.1:8055"),
 	// if the plugin wants to use the public REST/SSE API directly.
 	APIURL string `json:"apiUrl,omitempty"`
+
+	// 1.2
+	// API is the plugin's own REST access (manifest apiScopes): a token
+	// minted for this run, valid from this computer only and revoked when the
+	// plugin stops. Absent when the plugin asks for no apiScopes (or the
+	// host's listener isn't up). api.refresh hands out a new one.
+	API *APIAccess `json:"api,omitempty"`
+	// Demo: the app runs with demo data (a plugin may start its own stand-in
+	// for the service it talks to).
+	Demo bool `json:"demo,omitempty"`
+	// Offline: offline mode is on — don't try the internet; keep what you
+	// would send until netmode.resume.
+	Offline bool `json:"offline,omitempty"`
+	// ClubLanguage is the club's language (BCP-47), for text the plugin
+	// writes when no reader is known (logs, health, notifications).
+	ClubLanguage string `json:"clubLanguage,omitempty"`
+}
+
+// APIAccess is initialize.host.api and the reply to api.refresh.
+type APIAccess struct {
+	// URL is the REST base, e.g. "http://127.0.0.1:8055/api/v1".
+	URL string `json:"url"`
+	// Token goes in "Authorization: Bearer <token>".
+	Token  string   `json:"token"`
+	Scopes []string `json:"scopes"`
 }
 
 // PluginInstance tells a plugin about itself.
@@ -275,6 +324,19 @@ type Event struct {
 	Topic string          `json:"topic"`
 	Data  json.RawMessage `json:"data,omitempty"`
 }
+
+// Caller is "_caller" (1.2): who asked, added to the params of action.<name>,
+// sync.* and auth.callback, so a plugin answers in the reader's language and
+// knows the address the browser reached this app on.
+type Caller struct {
+	Lang   string `json:"lang,omitempty"`   // the reader's language (BCP-47)
+	Role   string `json:"role,omitempty"`   // admin | director | marshal | announcer | viewer | pilot | agent
+	Origin string `json:"origin,omitempty"` // the browser's origin, e.g. "http://127.0.0.1:8055"
+	Port   int    `json:"port,omitempty"`   // the port the browser reached this app on (for auth.loopback)
+}
+
+// CallerKey is the params key the host adds Caller under.
+const CallerKey = "_caller"
 
 // ShutdownParams is sent with "shutdown".
 type ShutdownParams struct {
@@ -728,6 +790,8 @@ type SyncListParams struct {
 	From   string `json:"from,omitempty"`   // YYYY-MM-DD
 	To     string `json:"to,omitempty"`     // YYYY-MM-DD
 	Status string `json:"status,omitempty"` // upcoming | past | linked | all
+	// Caller (1.2) is who asked.
+	Caller *Caller `json:"_caller,omitempty"`
 }
 
 // SyncRemoteEvent is one event the remote system offers.
@@ -757,6 +821,8 @@ type SyncListResult struct {
 type SyncTarget struct {
 	RemoteID string `json:"remoteId"`
 	EventID  string `json:"eventId,omitempty"`
+	// Caller (1.2) is who asked.
+	Caller *Caller `json:"_caller,omitempty"`
 }
 
 // SyncEventParams names a local event.
@@ -764,6 +830,13 @@ type SyncEventParams struct {
 	EventID string `json:"eventId"`
 	// Version is the change set the director reviewed (sync.applyChanges).
 	Version int `json:"version,omitempty"`
+	// Destinations (1.2, sync.push) are the ids of the plugin's results
+	// destinations this event's results go to (contributes.destinations, as
+	// chosen in "Results go to"): send to these only — [] means nowhere. null
+	// for a plugin that declares no destinations (and in other sync.* calls).
+	Destinations []string `json:"destinations"`
+	// Caller (1.2) is who asked.
+	Caller *Caller `json:"_caller,omitempty"`
 }
 
 // SyncPreviewPilot is a remote entrant and how it maps to a pilot here.
@@ -854,3 +927,204 @@ type SyncState struct {
 	LastError string       `json:"lastError,omitempty"`
 	Summary   string       `json:"summary"`
 }
+
+// ---- 1.2: storage, REST, offline mode, health, platforms, sign-in ------------
+
+// KV limits.
+const (
+	// KVQuota is how much a plugin may keep in kv.* (all collections).
+	KVQuota = 64 << 20
+	// KVMaxDoc is the largest single document.
+	KVMaxDoc = 8 << 20
+)
+
+// KVKey names one document: kv.get and kv.delete. EventID scopes it to an
+// event: the document is deleted with the event.
+type KVKey struct {
+	Collection string `json:"collection"`
+	ID         string `json:"id"`
+	EventID    string `json:"eventId,omitempty"`
+	// Version (kv.delete): only delete if it is still this version.
+	Version *int64 `json:"version,omitempty"`
+}
+
+// KVDoc is a stored document (kv.get; kv.list items).
+type KVDoc struct {
+	Collection string          `json:"collection"`
+	ID         string          `json:"id"`
+	EventID    string          `json:"eventId,omitempty"`
+	Version    int64           `json:"version"`
+	UpdatedAt  time.Time       `json:"updatedAt"`
+	Data       json.RawMessage `json:"data"`
+}
+
+// KVPutParams is kv.put. Version is optimistic concurrency: 0 = the
+// document must not exist yet, n = it must still be version n, absent = any.
+type KVPutParams struct {
+	Collection string          `json:"collection"`
+	ID         string          `json:"id"`
+	EventID    string          `json:"eventId,omitempty"`
+	Version    *int64          `json:"version,omitempty"`
+	Data       json.RawMessage `json:"data"`
+}
+
+// KVPutResult is the new version.
+type KVPutResult struct {
+	Version int64 `json:"version"`
+}
+
+// KVListParams is kv.list: a collection's documents, optionally only one
+// event's, in id order; After continues from the last id of a page.
+type KVListParams struct {
+	Collection string `json:"collection"`
+	EventID    string `json:"eventId,omitempty"`
+	After      string `json:"after,omitempty"`
+	Limit      int    `json:"limit,omitempty"` // default and max 500
+}
+
+// KVListResult is a page of documents; Next is set when there are more.
+type KVListResult struct {
+	Docs []KVDoc `json:"docs"`
+	Next string  `json:"next,omitempty"`
+}
+
+// SyncReport is sync.report: the plugin's sync, as the header, offline mode
+// and Settings show it (like the club website's).
+type SyncReport struct {
+	// Name shown to the race director (default: the plugin's name).
+	Name string `json:"name,omitempty"`
+	// Connected: set up (signed in, linked).
+	Connected bool `json:"connected"`
+	// Waiting: changes kept on this computer that haven't been sent yet.
+	Waiting    int        `json:"waiting"`
+	LastSyncAt *time.Time `json:"lastSyncAt,omitempty"`
+	// State: synced | sending | waiting | problem | not-connected.
+	State   string `json:"state"`
+	Summary string `json:"summary,omitempty"`
+	// Destinations are the plugin's results destinations as they are now
+	// (connected, and the label that names them, e.g. "AUFPV · FPV Rebels").
+	// A declared destination it doesn't list is connected when the sync is.
+	Destinations []DestinationState `json:"destinations,omitempty"`
+}
+
+// DestinationState is a results destination's state in sync.report.
+type DestinationState struct {
+	ID        string `json:"id"`
+	Label     string `json:"label,omitempty"`
+	Connected bool   `json:"connected"`
+}
+
+// DestinationsParams is destinations.get.
+type DestinationsParams struct {
+	EventID string `json:"eventId"`
+}
+
+// DestinationChoice is one of the plugin's destinations and whether the
+// event's results go there (default: every connected one).
+type DestinationChoice struct {
+	ID        string `json:"id"`
+	Label     string `json:"label"`
+	Connected bool   `json:"connected"`
+	Chosen    bool   `json:"chosen"`
+}
+
+// DestinationsResult answers destinations.get (and is destinations.changed).
+type DestinationsResult struct {
+	EventID      string              `json:"eventId"`
+	Destinations []DestinationChoice `json:"destinations"`
+}
+
+// Health states.
+const (
+	HealthOK    = "ok"
+	HealthWarn  = "warn"
+	HealthError = "error"
+	HealthOff   = "off"
+)
+
+// HealthItem is one line of the plugin's health.
+type HealthItem struct {
+	Key    string `json:"key"`
+	Name   string `json:"name"`
+	State  string `json:"state"` // ok | warn | error | off
+	Detail string `json:"detail,omitempty"`
+	// Href is an app path to fix it, e.g. "/settings/plugins/<id>".
+	Href string `json:"href,omitempty"`
+}
+
+// HealthReport is health.report: replaces the plugin's health; kept for 2
+// minutes (report again to keep it).
+type HealthReport struct {
+	Items []HealthItem `json:"items"`
+}
+
+// PlatformStatus is a platform's sync state (Platform.status).
+type PlatformStatus struct {
+	State       string     `json:"state"` // linked | syncing | offline | error | unlinked
+	Summary     string     `json:"summary,omitempty"`
+	QueueLength int        `json:"queueLength"`
+	Failed      int        `json:"failed"`
+	LastSyncAt  *time.Time `json:"lastSyncAt,omitempty"`
+}
+
+// Platform is the reply to platform.status ("platform" capability): a place
+// this laptop publishes results to, listed by GET /platforms.
+type Platform struct {
+	ID     string         `json:"id"`
+	Name   string         `json:"name"`
+	Kind   string         `json:"kind"` // "plugin" (the host sets it)
+	Linked bool           `json:"linked"`
+	Status PlatformStatus `json:"status"`
+	// PageURL is the app path of its settings page.
+	PageURL string `json:"pageUrl,omitempty"`
+}
+
+// AuthLoopbackParams is auth.loopback: start a sign-in whose browser
+// redirect comes back to this app (http://127.0.0.1:<port>/auth/callback).
+type AuthLoopbackParams struct {
+	// Label says what is signing in, for the page the browser lands on.
+	Label string `json:"label,omitempty"`
+	// Port the browser reaches this app on (the action's _caller.port);
+	// default the app's own. Must be 1024 or more.
+	Port int `json:"port,omitempty"`
+}
+
+// AuthLoopbackResult is where to send the browser back to, and the state to
+// put in the sign-in request.
+type AuthLoopbackResult struct {
+	CallbackURL string    `json:"callbackUrl"`
+	State       string    `json:"state"`
+	ExpiresAt   time.Time `json:"expiresAt"`
+}
+
+// AuthCallbackParams is auth.callback: the browser came back with Code for
+// State (Query holds every other query parameter).
+type AuthCallbackParams struct {
+	State  string            `json:"state"`
+	Code   string            `json:"code,omitempty"`
+	Query  map[string]string `json:"query,omitempty"`
+	Caller *Caller           `json:"_caller,omitempty"`
+}
+
+// AuthCallbackResult is what the callback page shows: OK and a Message, and
+// To, an app path to offer next.
+type AuthCallbackResult struct {
+	OK      bool   `json:"ok"`
+	Message string `json:"message,omitempty"`
+	To      string `json:"to,omitempty"`
+}
+
+// AdoptedParams is migrate.adopted: the host copied the legacy data the
+// manifest's "adopt" names into the plugin's KV once. Collections counts the
+// documents per KV collection; Settings lists the KV documents made from
+// settings.
+type AdoptedParams struct {
+	Collections map[string]int `json:"collections"`
+	Settings    []string       `json:"settings,omitempty"`
+}
+
+// UIState is ui.setState's params (and result): values the app's screens
+// read in slot and command "when" conditions, e.g. {"linked": true}. Merged
+// into the current state by key; a null value removes a key. At most 4 KB in
+// all. The host forgets it when the plugin stops.
+type UIState map[string]json.RawMessage
