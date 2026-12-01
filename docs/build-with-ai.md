@@ -1,42 +1,100 @@
----
-title: Build a plugin with your AI agent
-summary: Ask your AI agent for something fpv-race-pits doesn't do yet — like posting the podium to your Discord — and it builds, loads and tests a plugin for you.
-order: 62
-routes:
-keywords: plugin, build, developer mode, ai agent, claude, discord, podium, template, scaffold, reload
-video:
----
+# Build a plugin with AI
 
-Want fpv-race-pits to do something new, like post the podium of every race to your club's Discord channel? Ask your AI agent. It can make a plugin, load it on this computer, test it and show you the result — and it can only do that after you turn on developer mode.
+AI agents are first-class here: the repository tells an agent exactly what to do ([AGENTS.md](../AGENTS.md)), every
+check runs from the command line without installing anything, and the app's MCP server can load, run and debug a
+plugin on the race computer. Pick the route that fits what you have.
 
-## Before you start
+| You have | Route |
+| --- | --- |
+| a coding agent that can run commands (Claude Code, Codex, Gemini CLI, Cursor, Copilot …) | [A. In this repository](#a-a-coding-agent-in-this-repository) — the full loop, up to a pull request |
+| an agent connected to fpv-race-pits over MCP (Claude Desktop, ChatGPT, Gemini …) | [B. Through the app](#b-an-agent-connected-to-fpv-race-pits) — build and test it live on the race laptop |
+| a chat window only | [C. Chat](#c-a-chat-window) — it writes the files, you run the checks |
 
-[Connect an AI agent](connect-claude.md) to fpv-race-pits with the **Race director** or **Full control** permissions (they include plugins). Plugins made this way run with Node.js, so install Node.js 18 or newer on this computer.
+## A. A coding agent in this repository
 
-## Steps
+Clone your fork, start the agent in it, and ask. It reads `AGENTS.md` (Claude Code reads it through `CLAUDE.md`),
+which walks it through: pick the type → `scripts/new-plugin.py` → write it → `scripts/devhost.py` →
+`scripts/validate.py --smoke --run-tests --package` until clean → commit → pull request.
 
-1. Open **Settings → Plugins** and turn on **Developer mode**.
-2. Ask your agent, for example: "Make me a plugin that posts the podium of every confirmed race to our Discord channel."
-3. The agent makes the plugin from the template, writes it, loads it and reads its logs. It appears in **Settings → Plugins** marked **Your development copy**.
-4. When it asks for secrets such as the Discord webhook address, give them to the agent or type them into the plugin's **Settings** yourself.
-5. Ask it to send a test, or press the plugin's action buttons.
-6. When you're happy, turn **Developer mode** off again. Plugins made by your agent stop until you turn it back on.
+**A prompt that works** (Claude, ChatGPT/Codex, Gemini alike):
 
-## Do it yourself
+```text
+Read AGENTS.md, then make an fpv-race-pits plugin:
 
-1. Turn on **Developer mode**.
-2. Under **New plugin from the template**, give it a name and press **Make it**. fpv-race-pits shows the folder it made.
-3. Edit its files, then press **Reload** on the plugin.
-4. To load a plugin folder you already have, type its path under **Load a folder** and press **Load**.
+  What it does: post the podium of every confirmed final to our club's Discord channel, and let AI agents post
+  one on request.
+  Type: integration.   Id: io.github.<my-github-name>.discord-finals   Name: Discord finals
+  My GitHub name: <my-github-name>   Author: <my club>
 
-## Good to know
+Use the integration template. The Discord webhook address is a secret setting. Only reach discord.com and
+discordapp.com. Put the message-building in lib.mjs with node:test tests. Run devhost.py with --race and
+validate.py with --smoke --run-tests --package until there are no errors, show me the preview, then commit on a
+new branch. Don't push.
+```
 
-- Your agent can only load plugins it made from the template. Any other folder, you load yourself.
-- Your agent can't install plugins from the internet without you pressing **Approve and turn on** in **Settings → Plugins**.
-- A plugin can only reach the websites it lists, and only does what you allowed.
-- To share a plugin with another club, zip its folder and install it there with **Install from file**.
+More one-liners that make good plugins:
 
-## Troubleshooting
+- *Theme*: "Make a theme plugin called Neon Night: black background, hot-pink brand, cyan accent, condensed
+  headlines, glass panels, the grid background. Draw its preview with make-preview.py."
+- *Scene pack*: "Make a scene pack with a see-through race screen (leaderboard left, clock top right, fastest-lap
+  pop-up) and a between-heats screen (up next, countdown, sponsors)."
+- *AI tool*: "Make an ai-tool plugin with a read-only tool that tells an agent each pilot's best three-lap run today."
+- *Automation*: "Make an automation in Python that writes each confirmed heat's results to a CSV per day in its data
+  folder."
+- *Timer*: "Make a timer plugin in Python for a gate that sends `PASS <seat> <ms>` lines over USB serial at 115200."
 
-- **"Developer mode is off"?** Turn it on in **Settings → Plugins**.
-- **The plugin stops straight away?** Open its **Logs**. "node not found" means Node.js isn't installed.
+## B. An agent connected to fpv-race-pits
+
+With the app's MCP server connected (a token with the **plugins** scope) and **Developer mode** on (Settings →
+Plugins — only the race director can turn it on), an agent can build and test a plugin on the race laptop itself:
+
+```text
+scaffold_plugin {name, description}     → a Node.js plugin in plugin-dev/, loaded
+  (edit plugin.json and main.mjs in that folder)
+reload_plugin {pluginId}                → restart with the changes
+plugin_logs {pluginId}                  → what it printed, and anything the app refused
+run_plugin_action {pluginId, action, params}
+configure_plugin {pluginId, values}     → settings; secrets can be set, never read back
+<plugin>__<tool>                        → its AI tools, live
+```
+
+**A prompt** (Claude Desktop, ChatGPT or Gemini with the fpv-race-pits connector):
+
+```text
+Developer mode is on. Make me a plugin that announces a pilot's 50th lap of the day as a notification. Use
+scaffold_plugin, write it, reload it, and check plugin_logs until it's clean. Then run a test with
+run_plugin_action and tell me what it did. Ask before you change any settings.
+```
+
+The agent can't install plugins from the internet by itself, grant permissions or turn developer mode on: those
+stay with the race director. To publish what it made, copy the folder from `plugin-dev/` into `plugins/<name>/`
+here and follow route A (or [publishing](publishing.md)).
+
+## C. A chat window
+
+Give the model the docs, then ask for the files:
+
+1. Attach [`llms-full.txt`](../llms-full.txt) (all the docs in one file), or tell it to read
+   `https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/llms.txt`.
+2. Ask, e.g.:
+
+```text
+Using the fpv-race-pits plugin docs I attached, write a complete plugin folder for: <what it does>.
+Type <type>. Id io.github.<you>.<name>. Give me every file (plugin.json, the code, README.md with a permissions
+table, CHANGELOG.md, tests) as separate code blocks with their paths, and tell me which SDK file to copy next to
+them. Follow docs/reference/manifest.md exactly; ask for the fewest permissions.
+```
+
+3. Save the files, copy the SDK (`sdk/js/fpvracepits.mjs` or `sdk/python/fpvracepits.py`) next to them, and run
+   `python3 scripts/validate.py plugins/<name> --smoke --run-tests`. Paste any errors back to the model.
+
+## Tips that make agents better at this
+
+- **Give it the type and the id.** Everything else follows from the template.
+- **Ask for pure functions with tests** (`lib.mjs`, `tally.py`): agents iterate fastest against `node --test`.
+- **Make it run `devhost.py`**: it shows the real event payloads and every refused call, so the agent fixes the
+  code instead of guessing.
+- **"Fewest permissions"** — say it. Reviewers will.
+- **Don't let it invent fields.** `validate.py` names unknown fields and suggests the right one; the schema is
+  `docs/plugin.schema.json`.
+- In the pull request, say which agent helped: reviewers like to know.

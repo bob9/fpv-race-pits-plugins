@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fpv-race-pits plugins</title>
+<meta name="description" content="Every plugin in the fpv-race-pits registry: themes, scene packs, overlays, integrations, timers, voices, AI tools and automations.">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --raised: #eef0f4; --border: #d9dee7; --text: #10141b; --muted: #4d5869;
+    --accent: #d35400; --accent-soft: rgba(211, 84, 0, .1); --ok: #0e7a4f; --ok-soft: rgba(14, 122, 79, .1);
+    --radius: 12px; --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0f14; --surface: #141922; --raised: #1c2330; --border: #2b3445; --text: #f3f5f9; --muted: #a3aec2;
+            --accent: #ff8a3d; --accent-soft: rgba(255, 138, 61, .14); --ok: #3ddc97; --ok-soft: rgba(61, 220, 151, .12); color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+  a { color: var(--accent); }
+  header, main, footer { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 40px; padding-bottom: 8px; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.02em; }
+  .lede { margin: 0; color: var(--muted); max-width: 70ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 24px 0 8px; }
+  input[type=search], select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; }
+  input[type=search] { flex: 1 1 260px; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 20px; }
+  .chip { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; }
+  .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .count { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding-bottom: 40px; }
+  .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; }
+  .shot { aspect-ratio: 16 / 9; background: var(--raised); display: block; width: 100%; object-fit: cover; }
+  .noshot { aspect-ratio: 16 / 9; background: var(--raised); display: grid; place-items: center; color: var(--muted);
+    font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+  .name { margin: 0; font-size: 17px; line-height: 1.3; }
+  .ver { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .tag { padding: 2px 8px; border-radius: 999px; background: var(--raised); color: var(--muted); }
+  .tag.type { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .desc { margin: 0; }
+  .small { margin: 0; font-size: 13px; color: var(--muted); }
+  .links { margin-top: auto; padding-top: 6px; display: flex; gap: 14px; font-size: 13px; }
+  .empty, .error { padding: 40px 0; color: var(--muted); }
+  footer { padding-bottom: 40px; color: var(--muted); font-size: 13px; }
+  code { font-family: var(--mono); font-size: .92em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>fpv-race-pits plugins</h1>
+  <p class="lede">Everything in the plugin registry. To install one, open fpv-race-pits →
+    <strong>Settings → Plugins → Browse plugins</strong> and search for it.
+    <a href="../">Make your own</a> — or have your AI agent make it.</p>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search plugins, keywords, authors…" aria-label="Search plugins">
+    <select id="cat" aria-label="Category"><option value="">Every category</option></select>
+  </div>
+  <div class="chips" id="types" role="group" aria-label="Type"></div>
+</header>
+<main>
+  <p class="count" id="count" role="status"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>
+  Built from <a href="https://github.com/bob9/fpv-race-pits-plugins">github.com/bob9/fpv-race-pits-plugins</a> ·
+  <a href="https://github.com/bob9/fpv-race-pits-plugins/blob/main/docs/publishing.md">Publish a plugin</a> ·
+  <a href="https://github.com/bob9/fpv-race-pits-plugins/blob/main/registry.json">registry.json</a>
+</footer>
+<script>
+(() => {
+  const RAW = "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/registry.json";
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  let reg = null, type = "";
+
+  async function load() {
+    const override = new URLSearchParams(location.search).get("registry");
+    for (const url of [override, "../../registry.json", RAW].filter(Boolean)) {
+      try {
+        const r = await fetch(url, { cache: "no-cache" });
+        if (r.ok) return await r.json();
+      } catch { /* try the next */ }
+    }
+    throw new Error("registry.json couldn't be loaded");
+  }
+
+  function words(p) {
+    return [p.name, p.id, p.description, p.author, p.type, ...(p.keywords || []), ...(p.categories || [])].join(" ").toLowerCase();
+  }
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const cat = $("cat").value;
+    const types = Object.fromEntries(reg.types.map((t) => [t.id, t.name]));
+    const cats = Object.fromEntries(reg.categories.map((c) => [c.id, c.name]));
+    const shown = reg.plugins.filter((p) => (!type || p.type === type) && (!cat || (p.categories || []).includes(cat)) && q.every((w) => words(p).includes(w)));
+    const grid = $("grid");
+    grid.replaceChildren();
+    $("count").textContent = shown.length === 1 ? "1 plugin" : `${shown.length} plugins`;
+    if (!shown.length) { grid.append(el("p", "empty", "Nothing matches. Try fewer words.")); return; }
+    for (const p of shown) {
+      const card = el("article", "card");
+      const shot = (p.screenshots || [])[0];
+      if (shot && /^https:\/\//.test(shot)) {
+        const img = el("img", "shot"); img.src = shot; img.alt = `${p.name}`; img.loading = "lazy"; card.append(img);
+      } else {
+        card.append(el("div", "noshot", types[p.type] || p.type || "plugin"));
+      }
+      const body = el("div", "body");
+      const top = el("div", "top");
+      top.append(el("h2", "name", p.name), el("span", "ver", p.version));
+      const meta = el("div", "meta");
+      meta.append(el("span", "tag type", types[p.type] || p.type || "plugin"));
+      for (const c of p.categories || []) meta.append(el("span", "tag", cats[c] || c));
+      if (p.contentOnly) meta.append(el("span", "tag ok", "No code"));
+      if (p.signed) meta.append(el("span", "tag ok", "Signed"));
+      body.append(top, meta, el("p", "desc", p.description));
+      if ((p.adds || []).length) body.append(el("p", "small", "Adds: " + p.adds.map((a) => a.text).join("; ")));
+      const asks = (p.permissionsText || []).map((x) => x.text);
+      body.append(el("p", "small", asks.length ? "Asks for: " + asks.join("; ") : "Asks for nothing."));
+      body.append(el("p", "small", `By ${p.author || "?"}${p.runtime ? " · needs " + p.runtime : ""}${p.minAppVersion ? " · fpv-race-pits " + p.minAppVersion + "+" : ""}`));
+      const links = el("div", "links");
+      for (const [label, url] of [["Read me", p.readmeUrl], ["Source", p.sourceUrl], ["Website", p.homepage]]) {
+        if (url && /^https?:\/\//.test(url)) { const a = el("a", null, label); a.href = url; a.rel = "noopener"; links.append(a); }
+      }
+      body.append(links);
+      card.append(body);
+      grid.append(card);
+    }
+  }
+
+  function setup() {
+    const chips = $("types");
+    const all = el("button", "chip", "All"); all.type = "button"; all.dataset.type = ""; chips.append(all);
+    for (const t of reg.types) {
+      if (!reg.plugins.some((p) => p.type === t.id)) continue;
+      const b = el("button", "chip", t.name); b.type = "button"; b.dataset.type = t.id; b.title = t.description; chips.append(b);
+    }
+    const sync = () => chips.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === type)));
+    chips.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; type = b.dataset.type; sync(); render(); });
+    for (const c of reg.categories) {
+      if (!reg.plugins.some((p) => (p.categories || []).includes(c.id))) continue;
+      const o = el("option", null, c.name); o.value = c.id; $("cat").append(o);
+    }
+    $("q").addEventListener("input", render);
+    $("cat").addEventListener("change", render);
+    sync();
+    render();
+  }
+
+  load().then((r) => { reg = r; setup(); }).catch((e) => { $("grid").append(el("p", "error", e.message)); });
+})();
+</script>
+</body>
+</html>

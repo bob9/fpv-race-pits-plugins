@@ -1,0 +1,70 @@
+# fpv-race-pits plugins
+
+> The public plugin registry for fpv-race-pits, an FPV drone race-day app. A plugin is a folder in plugins/<name>/
+> with a plugin.json; merged plugins appear in every app's Settings → Plugins → Browse plugins. Types: theme and
+> scene (content only, no code), overlay, integration, timer, voice, ai-tool, automation, other. Plugins talk to the
+> app over JSON-RPC 2.0 on stdin/stdout; SDKs for Node.js, Python and Go. Every check runs with plain Python 3:
+> scripts/new-plugin.py (scaffold), scripts/devhost.py (run without the app), scripts/validate.py (what CI runs).
+
+Agents: start with AGENTS.md. All of the documents below, in one file: https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/llms-full.txt
+
+## Start
+
+- [AGENTS.md](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/AGENTS.md): the step-by-step for AI agents building a plugin here
+- [Docs home](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/README.md): the map, and which type to make
+- [Getting started](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/getting-started/README.md): the loop — scaffold, run, validate, try, publish
+- [First plugin in JavaScript](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/getting-started/first-plugin-js.md): five minutes, Node.js
+- [First plugin in Python](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/getting-started/first-plugin-python.md): five minutes, Python
+- [First plugin in Go](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/getting-started/first-plugin-go.md): a compiled plugin, built by the registry
+- [First theme](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/getting-started/first-theme.md): no code
+
+## Concepts
+
+- [Plugin types and their formats](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/plugin-types.md): what each type needs, its folder, content-only plugins
+- [How a plugin runs](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/how-plugins-run.md): processes, lifecycle, versions, updates
+- [Permissions and trust](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/permissions.md): permissions, networkHosts, apiScopes, Checked vs Not checked
+- [Events](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/events.md): bus topics and payloads (race.lap, race.result …), publishing, feeds
+- [Settings](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/settings.md): the settings schema, secrets
+- [Panels and pages](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/ui-panels-and-pages.md): sandboxed HTML and the postMessage bridge
+- [Scenes, screens and themes](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/scenes-and-themes.md): skins, .frpview screens, scene sources and profiles
+- [Actions and AI tools](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/actions-and-ai-tools.md): actions, contributes.tools, scopes, consent
+- [Storage and the REST API](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/concepts/storage-and-api.md): files, KV, the plugin's own API token (1.2)
+
+## Guides
+
+- [Theme](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/theme.md): every skin token, colours, fonts, assets
+- [Scene pack](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/scene.md): .frpview format and every widget
+- [Overlay](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/overlay.md): panels, feeds, OBS
+- [Integration](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/integration.md): p.fetch, secrets, webhooks, event sync
+- [Timer](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/timer.md): the timer.* conversation, detections
+- [Voice](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/voice.md): tts.voices and tts.synthesize
+- [AI tool](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/ai-tool.md): tools agents call through the app's MCP server
+- [Automation](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/guides/automation.md): triggers, webhooks in, idempotency
+
+## Reference
+
+- [plugin.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/manifest.md): every field and the per-type rules
+- [Protocol](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/PROTOCOL.md): JSON-RPC methods both ways (normative)
+- [JavaScript SDK](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/sdk-js.md): sdk/js/fpvracepits.mjs
+- [Python SDK](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/sdk-python.md): sdk/python/fpvracepits.py
+- [Go SDK](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/sdk-go.md): github.com/bob9/fpv-race-pits-plugins/sdk/go
+- [registry.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/registry.md): what the app reads, signatures, packages
+- [The tools](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/tools.md): validate.py, devhost.py, new-plugin.py, make-preview.py, Makefile
+
+## Ship it
+
+- [Testing](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/testing.md): unit tests, the stand-in app, developer mode, the app's MCP tools
+- [Publishing](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/publishing.md): the pull request, review, updates, removal
+- [Review checklist](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/review-checklist.md): what reviewers check
+- [Security model](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/security.md): what keeps plugins safe
+- [Build with AI](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/build-with-ai.md): prompts for Claude, ChatGPT and Gemini
+
+## Optional
+
+- [plugin.schema.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/plugin.schema.json): the manifest's JSON Schema (2020-12)
+- [categories.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/categories.json): the categories
+- [registry.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/registry.json): the live registry
+- [Templates](https://github.com/bob9/fpv-race-pits-plugins/tree/main/templates): one valid starting point per type
+- [Plugins](https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins): real plugins to learn from
+- [Using plugins](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/using-plugins.md): for race directors
+- [For maintainers](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/maintainers.md): keys, secrets, review, removal

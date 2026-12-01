@@ -12,16 +12,22 @@ Plugins add things to fpv-race-pits: new timers, voices, video processing, strea
 Open **Settings → Plugins** to see them. Each one says where it came from:
 
 - **Built into fpv-race-pits** — part of fpv-race-pits and on from the start, like **AUFPV platform**. You can turn it off, but not remove it.
-- **Checked by fpv-race-pits** — plugins that come with fpv-race-pits (marked **Included**) or from the catalogue.
+- **Checked by fpv-race-pits** — plugins that come with fpv-race-pits (marked **Included**), or from the catalogue
+  with a valid fpv-race-pits signature: reviewed before they were published, and the download is exactly what was
+  reviewed.
 - **Not checked** — installed from a file, a link or GitHub. Only install these from people you trust.
 - **Your development copy** — a plugin someone is building on this computer.
 
 ## Install a plugin from the catalogue
 
 1. Press **Browse plugins**.
-2. Search, or filter by what plugins do.
-3. Press **Install** on the one you want.
+2. Search, or filter by type (themes, scene packs, overlays, integrations, timers, voices, AI tools, automations)
+   and category.
+3. Press **Install** on the one you want. Its card shows pictures, what it adds and what it asks for.
 4. Read what it's allowed to do, and press **Allow and turn on** (or **Not now**).
+
+Themes and scene packs run no code: turning one on adds its skins to **Settings → Skins** and its screens to
+**Broadcast → Custom views**; nothing changes on screen until you choose it. Turning it off takes them out again.
 
 ## Install from a file, a link or GitHub
 
@@ -55,9 +61,11 @@ Use the switch on its card. Turning off **AUFPV platform** pauses everything AUF
 ## Good to know
 
 - A plugin can only do what you allowed. If a new version asks for more, it waits until you allow it.
+- Checked plugins update by themselves, but never during a heat — the update waits for the race to end. You can turn
+  automatic updates off for each plugin.
 - Plugin pages run in a safe, separate box: they can't see your sign-in or change anything except through their own buttons.
 - Uninstalling removes the plugin, its settings and the files it saved.
-- Want your own? See [Build a plugin with your AI agent](build-a-plugin.md).
+- Want your own? See [Build a plugin with AI](build-with-ai.md), or [the plugin docs](README.md).
 
 ## Troubleshooting
 
