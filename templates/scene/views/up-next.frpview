@@ -1,0 +1,23 @@
+{
+  "format": "fpv-race-pits-view",
+  "version": 1,
+  "exportedAt": "2026-01-01T00:00:00Z",
+  "view": {
+    "name": "Up next",
+    "description": "Between heats: who flies next, on which channel, and how long until they launch.",
+    "size": "1920x1080",
+    "background": "theme",
+    "theme": { "look": "pro" },
+    "grid": { "columns": 12, "rows": 12, "gap": 16, "padding": 48 },
+    "widgets": [
+      { "id": "title", "type": "text", "col": 1, "row": 1, "colSpan": 8, "rowSpan": 1, "props": { "text": "Next up: {next.name}", "size": "xl", "style": "headline" } },
+      { "id": "logo", "type": "logo", "col": 11, "row": 1, "colSpan": 2, "rowSpan": 2, "props": { "showName": false } },
+      { "id": "lineup", "type": "up-next", "col": 1, "row": 3, "colSpan": 8, "rowSpan": 8, "props": { "which": "next" } },
+      { "id": "countdown", "type": "countdown", "col": 9, "row": 3, "colSpan": 4, "rowSpan": 2, "props": { "mode": "next-heat", "label": "Next heat in" } },
+      { "id": "sponsors", "type": "sponsors", "col": 1, "row": 12, "colSpan": 12, "rowSpan": 1, "props": { "mode": "rotate", "everySeconds": 6 } }
+    ],
+    "eventId": null,
+    "scene": true
+  },
+  "assets": []
+}

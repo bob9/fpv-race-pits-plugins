@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last lap</title>
+<style>
+  /* fpv-race-pits sends the club's theme (fpvracepits:init / fpvracepits:theme); these are fallbacks. */
+  :root { --text: #f3f5f9; --muted: #a3aec2; --raised: rgba(20, 25, 34, .86); --accent: #ffc23d; --pb: #b388ff;
+          --font-sans: Inter, system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace; }
+  html, body { margin: 0; background: transparent; color: var(--text); font-family: var(--font-sans); }
+  .card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; margin: 12px;
+          padding: 18px 24px; border-radius: 14px; background: var(--raised); transition: opacity .3s; }
+  .card[hidden] { display: grid; opacity: 0; }
+  .heading { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pos { font: 700 28px var(--font-mono); color: var(--accent); }
+  .pilot { font-size: 30px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pilot small { margin-left: 10px; font-size: 16px; color: var(--muted); font-weight: 600; }
+  .time { font: 700 34px var(--font-mono); font-variant-numeric: tabular-nums; }
+  .pb .time { color: var(--pb); }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<div class="card" id="card" hidden>
+  <div class="heading" id="heading">Last lap</div>
+  <div class="pos" id="pos"></div>
+  <div class="pilot"><span id="pilot"></span><small id="lap"></small></div>
+  <div class="time" id="time"></div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const send = (msg) => parent.postMessage(msg, '*');
+  let n = 0;
+  const waiting = new Map();
+  const action = (name) => new Promise((resolve, reject) => {
+    const requestId = 'r' + (++n);
+    waiting.set(requestId, { resolve, reject });
+    send({ type: 'fpvracepits:action', requestId, action: name, params: {} });
+  });
+
+  function render(v) {
+    if (!v) return;
+    $('heading').textContent = v.title || 'Last lap';
+    const l = v.last;
+    $('card').hidden = !l;
+    if (!l) return;
+    $('card').classList.toggle('pb', !!l.personalBest);
+    $('pos').textContent = v.showPosition && l.position ? 'P' + l.position : '';
+    $('pilot').textContent = l.pilot;
+    $('lap').textContent = 'Lap ' + l.lap + (l.personalBest ? ' · PB' : '');
+    $('time').textContent = l.seconds.toFixed(2);
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.source !== parent) return; // only the app talks to this page
+    const m = e.data || {};
+    if (m.type === 'fpvracepits:init' || m.type === 'fpvracepits:theme') {
+      for (const [k, val] of Object.entries(m.theme || {})) if (k.startsWith('--') && val) document.documentElement.style.setProperty(k, val);
+      if (m.type === 'fpvracepits:init') action('current').then(render).catch(() => {});
+    } else if (m.type === 'fpvracepits:event' && /\.last-lap$/.test(m.topic || '')) {
+      render(m.data);
+    } else if (m.type === 'fpvracepits:action-result') {
+      const w = waiting.get(m.requestId);
+      if (w) { waiting.delete(m.requestId); m.ok ? w.resolve(m.result) : w.reject(new Error(m.error || 'failed')); }
+    }
+  });
+  send({ type: 'fpvracepits:ready' });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.other-template",
+  "name": "My plugin",
+  "version": "1.0.0",
+  "type": "other",
+  "description": "The smallest plugin: one button that answers. Start here when no other template fits, and pick a better type when you can.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["examples"],
+  "keywords": ["starter", "hello"],
+  "protocol": "1.1",
+  "entry": { "run": { "default": { "command": "node", "args": ["main.mjs"] } } },
+  "capabilities": ["events"],
+  "permissions": [],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "greeting": { "type": "string", "title": "Greeting", "default": "Hello", "maxLength": 40 }
+    }
+  },
+  "actions": [
+    { "name": "hello", "title": "Say hello", "description": "Answers with the greeting.",
+      "paramsSchema": { "type": "object", "properties": { "who": { "type": "string", "title": "Who" } } } }
+  ]
+}

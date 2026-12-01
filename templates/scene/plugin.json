@@ -1,0 +1,17 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.scene-template",
+  "name": "My scene pack",
+  "version": "1.0.0",
+  "type": "scene",
+  "description": "Two stream screens for OBS and the big screen: a live leaderboard over the race video and an up-next lineup between heats.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["streaming", "screens"],
+  "keywords": ["obs", "stream", "leaderboard", "up next"],
+  "screenshots": ["screenshots/race.png", "screenshots/up-next.png"],
+  "contents": {
+    "views": ["views/race.frpview", "views/up-next.frpview"]
+  }
+}

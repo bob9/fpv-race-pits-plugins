@@ -1,0 +1,28 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.voice-template",
+  "name": "My voice",
+  "version": "1.0.0",
+  "type": "voice",
+  "description": "A caller voice for fpv-race-pits. This template speaks in beeps (one per word) so it runs anywhere; swap in your text-to-speech engine or service.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["voice"],
+  "keywords": ["voice", "tts", "text to speech", "caller"],
+  "protocol": "1.1",
+  "entry": {
+    "run": {
+      "windows": { "command": "python", "args": ["main.py"] },
+      "default": { "command": "python3", "args": ["main.py"] }
+    }
+  },
+  "capabilities": ["voice"],
+  "permissions": [],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "pitch": { "type": "integer", "title": "Beep pitch (Hz)", "default": 660, "minimum": 200, "maximum": 2000 }
+    }
+  }
+}

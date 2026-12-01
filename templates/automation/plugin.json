@@ -1,0 +1,34 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.automation-template",
+  "name": "My automation",
+  "version": "1.0.0",
+  "type": "automation",
+  "description": "Keeps a running tally of laps flown and heats won per pilot for the day, saved in its own folder, and announces a pilot's 50th lap.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["results", "data"],
+  "keywords": ["automation", "tally", "laps", "milestones"],
+  "protocol": "1.1",
+  "entry": {
+    "run": {
+      "windows": { "command": "python", "args": ["main.py"] },
+      "default": { "command": "python3", "args": ["main.py"] }
+    }
+  },
+  "capabilities": ["events"],
+  "permissions": ["files", "notifications"],
+  "subscribe": ["race.lap", "race.result"],
+  "settings": {
+    "type": "object",
+    "x-order": ["milestone"],
+    "properties": {
+      "milestone": { "type": "integer", "title": "Announce every … laps", "description": "0 turns the announcements off.", "default": 50, "minimum": 0, "maximum": 1000 }
+    }
+  },
+  "actions": [
+    { "name": "tally", "title": "Today's tally", "description": "Laps flown and heats won per pilot." },
+    { "name": "reset", "title": "Start a new day", "description": "Clears the tally." }
+  ]
+}

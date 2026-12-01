@@ -1,0 +1,39 @@
+{
+  "format": "frpskin/1",
+  "id": "my-theme",
+  "name": "My theme",
+  "author": "Your club",
+  "version": "1.0.0",
+  "description": "A dark look with a warm accent.",
+  "tags": ["dark", "stream"],
+  "look": {
+    "mode": "dark",
+    "colors": {
+      "dark": {
+        "brand": "#FF7A1A", "onBrand": "#120A04", "accent": "#FFC23D", "onAccent": "#120A04",
+        "bg": "#0C0F14", "surface": "#141922", "raised": "#1C2330", "border": "#2B3445",
+        "text": "#F3F5F9", "muted": "#A3AEC2", "success": "#3DDC97", "warning": "#FFC23D", "danger": "#FF5A5F",
+        "info": "#4FC3F7", "live": "#FF3D57", "pb": "#B388FF",
+        "lanes": ["#FF5A5F", "#FF9F1C", "#FFD23F", "#3DDC97", "#22D3EE", "#4F8DFF", "#B388FF", "#FF6FB5"]
+      },
+      "light": {
+        "brand": "#D35400", "onBrand": "#FFFFFF", "accent": "#9A5B00", "onAccent": "#FFFFFF",
+        "bg": "#F5F6F8", "surface": "#FFFFFF", "raised": "#EEF0F4", "border": "#D5DAE3",
+        "text": "#10141B", "muted": "#4D5869", "success": "#0E7A4F", "warning": "#8A5A00", "danger": "#C0262D",
+        "info": "#0B6EA8", "live": "#D11F3A", "pb": "#6B3FC4"
+      }
+    },
+    "fonts": { "display": "barlow", "body": "inter", "mono": "jetbrains" },
+    "radius": 10,
+    "density": "comfortable",
+    "shadow": "soft",
+    "motion": "normal",
+    "panels": "solid",
+    "headings": "upper",
+    "background": "gradient",
+    "overlayLook": "pro"
+  },
+  "surfaces": {
+    "stream": { "background": "glow" }
+  }
+}

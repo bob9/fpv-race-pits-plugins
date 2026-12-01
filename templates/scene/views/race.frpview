@@ -1,0 +1,22 @@
+{
+  "format": "fpv-race-pits-view",
+  "version": 1,
+  "exportedAt": "2026-01-01T00:00:00Z",
+  "view": {
+    "name": "Race: leaderboard over video",
+    "description": "See-through for OBS: the heat's leaderboard on the left, the clock top right, the fastest lap below it.",
+    "size": "1920x1080",
+    "background": "transparent",
+    "theme": { "look": "pro" },
+    "grid": { "columns": 12, "rows": 12, "gap": 16, "padding": 32 },
+    "widgets": [
+      { "id": "board", "type": "leaderboard", "col": 1, "row": 2, "colSpan": 3, "rowSpan": 7, "props": { "mode": "auto", "rows": 8, "showGap": true } },
+      { "id": "clock", "type": "race-clock", "col": 10, "row": 1, "colSpan": 3, "rowSpan": 2, "props": { "showHeat": true, "precision": 1, "size": "xl" } },
+      { "id": "fastest", "type": "fastest-lap", "col": 10, "row": 3, "colSpan": 3, "rowSpan": 1, "props": { "scope": "event" } },
+      { "id": "ticker", "type": "lap-ticker", "col": 4, "row": 12, "colSpan": 6, "rowSpan": 1, "props": { "items": 4, "direction": "horizontal" } }
+    ],
+    "eventId": null,
+    "scene": true
+  },
+  "assets": []
+}

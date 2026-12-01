@@ -1,0 +1,30 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.timer-template",
+  "name": "My timer",
+  "version": "1.0.0",
+  "type": "timer",
+  "description": "A pretend lap timer that invents gate passes for every pilot on track: a starting point for connecting real timing hardware, and handy for practising race control.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["timing"],
+  "keywords": ["timer", "gate", "simulator", "laps"],
+  "protocol": "1.1",
+  "entry": {
+    "run": {
+      "windows": { "command": "python", "args": ["main.py"] },
+      "default": { "command": "python3", "args": ["main.py"] }
+    }
+  },
+  "capabilities": ["timer"],
+  "permissions": [],
+  "settings": {
+    "type": "object",
+    "x-order": ["minLapSeconds", "maxLapSeconds"],
+    "properties": {
+      "minLapSeconds": { "type": "number", "title": "Shortest lap (seconds)", "default": 18, "minimum": 0.1, "maximum": 600 },
+      "maxLapSeconds": { "type": "number", "title": "Longest lap (seconds)", "default": 26, "minimum": 0.1, "maximum": 600 }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.ai-tool-template",
+  "name": "My AI tool",
+  "version": "1.0.0",
+  "type": "ai-tool",
+  "description": "Gives AI agents a tool that answers \"how did the last heat go?\": positions, laps, best laps and personal bests, from what the plugin heard.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["ai", "results"],
+  "keywords": ["ai", "agent", "mcp", "claude", "heat summary"],
+  "protocol": "1.1",
+  "entry": { "run": { "default": { "command": "node", "args": ["main.mjs"] } } },
+  "capabilities": ["events"],
+  "permissions": [],
+  "subscribe": ["race.lap", "race.result"],
+  "actions": [
+    { "name": "last-heat", "title": "Last heat summary", "description": "Positions, laps and best laps of the last heat it heard.",
+      "paramsSchema": { "type": "object", "properties": { "pilot": { "type": "string", "title": "Only this pilot (name)" } } } }
+  ],
+  "contributes": {
+    "tools": [
+      { "name": "last_heat_summary", "title": "Last heat summary",
+        "description": "How the most recent heat went: each pilot's position, laps, best lap and personal bests. Give pilot (a name) to ask about one pilot. Use it for questions like \"who won the last heat?\" or \"did Zippy set a PB?\".",
+        "action": "last-heat", "scope": "read", "readOnly": true }
+    ]
+  }
+}

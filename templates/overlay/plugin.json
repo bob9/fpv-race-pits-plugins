@@ -1,0 +1,42 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.overlay-template",
+  "name": "My overlay",
+  "version": "1.0.0",
+  "type": "overlay",
+  "description": "Shows the last lap of the heat — pilot, lap and time, with personal bests picked out — as a stream panel and as data for custom screens.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["screens", "streaming"],
+  "keywords": ["overlay", "last lap", "obs", "panel"],
+  "screenshots": ["screenshots/panel.png"],
+  "protocol": "1.1",
+  "entry": { "run": { "default": { "command": "node", "args": ["main.mjs"] } } },
+  "capabilities": ["events", "ui"],
+  "permissions": [],
+  "subscribe": ["race.lap", "race.state"],
+  "settings": {
+    "type": "object",
+    "x-order": ["title", "showPosition"],
+    "properties": {
+      "title": { "type": "string", "title": "Heading", "default": "Last lap", "maxLength": 30 },
+      "showPosition": { "type": "boolean", "title": "Show the pilot's position", "default": true }
+    }
+  },
+  "ui": {
+    "static": "ui",
+    "panels": [
+      { "id": "last-lap", "title": "Last lap", "path": "index.html", "placement": "overlay", "width": 640, "height": 160, "icon": "stopwatch" }
+    ]
+  },
+  "actions": [
+    { "name": "current", "title": "What it shows now", "description": "The lap the overlay is showing (or nothing between heats)." }
+  ],
+  "contributes": {
+    "feeds": [
+      { "id": "last-lap", "name": "Last lap", "description": "The heat's most recent lap: pilot, lap number, seconds, position, personal best.",
+        "schema": { "type": "object", "properties": { "pilot": { "type": "string" }, "lap": { "type": "integer" }, "seconds": { "type": "number" }, "position": { "type": ["integer", "null"] }, "personalBest": { "type": "boolean" } } } }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.integration-template",
+  "name": "My integration",
+  "version": "1.0.0",
+  "type": "integration",
+  "description": "Sends the results of every confirmed heat to your club's results website, with a button to resend and one to check the connection.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["results", "club-platforms"],
+  "keywords": ["results", "website", "api", "sync"],
+  "protocol": "1.1",
+  "entry": { "run": { "default": { "command": "node", "args": ["main.mjs"] } } },
+  "capabilities": ["events"],
+  "permissions": ["network", "notifications", "store.read"],
+  "networkHosts": ["api.example.com"],
+  "subscribe": ["race.result"],
+  "settings": {
+    "type": "object",
+    "x-order": ["apiKey", "season"],
+    "required": ["apiKey"],
+    "properties": {
+      "apiKey": { "type": "string", "format": "password", "title": "API key", "description": "From your results website: Account → API keys. Stored write-only." },
+      "season": { "type": "string", "title": "Season", "description": "Sent with every result, e.g. 2026.", "maxLength": 20, "default": "" }
+    }
+  },
+  "actions": [
+    { "name": "test", "title": "Check the connection", "description": "Asks the website who we are, with the API key." },
+    { "name": "resend", "title": "Send a heat again", "description": "Sends a confirmed heat's results again.",
+      "paramsSchema": { "type": "object", "required": ["raceId"], "properties": { "raceId": { "type": "string", "title": "Race id" } } } }
+  ]
+}

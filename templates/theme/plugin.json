@@ -1,0 +1,17 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "com.example.theme-template",
+  "name": "My theme",
+  "version": "1.0.0",
+  "type": "theme",
+  "description": "A dark look with a warm accent for the operator app, the stream and the big screen. Say what makes yours special.",
+  "author": "Your club",
+  "license": "MIT",
+  "categories": ["branding"],
+  "keywords": ["theme", "skin", "dark"],
+  "screenshots": ["screenshots/preview.png"],
+  "contents": {
+    "skins": ["skins/my-theme.json"]
+  }
+}
