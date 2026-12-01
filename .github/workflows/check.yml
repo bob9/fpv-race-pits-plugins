@@ -1,0 +1,106 @@
+# Checks every pull request the way a maintainer would, and the whole registry on main.
+#
+# It runs the pull request's own code with a read-only token and no secrets (GitHub's rule for pull requests from
+# forks), so it can't publish or sign anything. The listing preview it makes is posted as a comment by
+# comment.yml, which never runs the pull request's code.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugins:
+    name: Plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sdk/go/go.mod
+          cache: false
+
+      - name: Check the plugins (schema, rules, files, security notes, tests, a run in the stand-in app, the package)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p out
+          if [ "$EVENT" = "pull_request" ]; then
+            # Only what the pull request changes (everything, when it changes the rules or the tools).
+            python3 scripts/validate.py --changed --base "origin/$BASE_REF" --run-tests --smoke --package \
+              --json out/report.json --markdown out/preview.md \
+              --raw-base "https://raw.githubusercontent.com/$HEAD_REPO/$HEAD_SHA"
+          else
+            python3 scripts/validate.py --run-tests --smoke --package --all-platforms --json out/report.json
+          fi
+
+      - name: Keep the preview for the comment
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: echo "$PR" > out/pr-number
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: plugin-preview
+          path: out/
+          retention-days: 7
+
+  tools:
+    name: SDKs, tools and docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sdk/go/go.mod
+          cache-dependency-path: sdk/go/go.mod
+      - name: Go SDK
+        working-directory: sdk/go
+        run: |
+          go vet ./...
+          go test ./...
+      - name: The registry's tools
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+      - name: SDK examples run in the stand-in app
+        run: |
+          python3 scripts/devhost.py sdk/js/examples/lap-logger --check
+          python3 scripts/devhost.py sdk/js/examples/discord-podium --check
+          python3 scripts/devhost.py sdk/python/examples/lap-logger --check
+          python3 scripts/devhost.py sdk/go/examples/lap-logger --check
+      - name: Docs (links, llms-full.txt)
+        run: python3 scripts/build-docs.py --check
+      - name: registry.json matches plugins/ (main only)
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/build-registry.py --check || echo "::notice::publish.yml rebuilds it"

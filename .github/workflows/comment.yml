@@ -1,0 +1,48 @@
+# Posts the listing preview check.yml made as a comment on the pull request (and updates it on every push).
+#
+# Runs from main with permission to comment, and never checks out or runs the pull request's code: it only reads
+# the preview text check.yml saved, and only comments on the pull request that run checked.
+name: Comment
+
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  preview:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: plugin-preview
+          path: preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Post or update the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ ! -f preview/preview.md ] || [ ! -f preview/pr-number ]; then echo "no preview to post"; exit 0; fi
+          pr=$(tr -cd '0-9' < preview/pr-number)
+          [ -n "$pr" ] || exit 0
+          head=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
+          if [ "$head" != "$HEAD_SHA" ]; then echo "pull request $pr has moved on; a newer run will comment"; exit 0; fi
+          head -c 60000 preview/preview.md > body.md
+          id=$(gh api "repos/$REPO/issues/$pr/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- frp-plugin-preview -->"))) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$pr/comments" -F body=@body.md > /dev/null
+          fi
+          echo "preview posted on #$pr"

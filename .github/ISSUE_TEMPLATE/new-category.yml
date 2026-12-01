@@ -1,0 +1,18 @@
+name: New category
+description: Browse plugins needs a category that isn't in categories.json yet.
+title: "Category: "
+labels: ["category"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Category name
+      description: Short, in plain words, e.g. "LEDs & gates".
+    validations:
+      required: true
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Which plugins would use it?
+    validations:
+      required: true

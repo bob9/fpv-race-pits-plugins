@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problem with fpv-race-pits itself (not a plugin)
+    url: https://fpv-race-pits.com
+    about: The app's own help, and how to reach the fpv-race-pits team.
+  - name: How to make a plugin
+    url: https://github.com/bob9/fpv-race-pits-plugins/tree/main/docs
+    about: The docs — getting started in five minutes, a guide per plugin type, and the reference.

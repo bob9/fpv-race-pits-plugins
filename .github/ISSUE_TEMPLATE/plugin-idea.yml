@@ -1,0 +1,31 @@
+name: Plugin idea
+description: Something you'd like a plugin to do (anyone — or any AI agent — may pick it up).
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: "Describe what your club needs. Someone may build it — or point you to a plugin that already does it."
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+      description: In race-day words, e.g. "post the podium of every final to our Discord".
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: What kind of plugin is it?
+      options: [Not sure, Theme, Scene pack, Overlay or widget, Integration, Timer, Voice, AI tool, Automation, Other]
+  - type: textarea
+    id: systems
+    attributes:
+      label: Other systems or hardware it talks to
+      description: Websites, services or hardware, with links to their docs if you have them.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build it myself (or with my AI agent).

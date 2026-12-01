@@ -1,0 +1,25 @@
+name: Report a harmful plugin
+description: A plugin does something it shouldn't (takes data, reaches places it doesn't say, breaks race control). For a security hole, see SECURITY.md instead.
+title: "Report: "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you. Maintainers look at reports first. If a plugin is harmful it is taken out of the registry (removed.json) and the app warns clubs that have it."
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin id and version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it do that it shouldn't?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How you know
+      description: Logs, the line of code, what you saw. Leave out anything private.

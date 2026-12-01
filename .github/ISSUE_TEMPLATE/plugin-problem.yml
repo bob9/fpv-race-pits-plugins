@@ -1,0 +1,29 @@
+name: Problem with a plugin
+description: A plugin in this registry doesn't work as it should.
+title: "[plugin-id] "
+labels: ["plugin problem"]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin id and version
+      description: In Settings → Plugins → the plugin → About, e.g. dev.fpvracepits.lap-ticker 1.0.1
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: fpv-race-pits version and computer
+      description: e.g. 2.0.0 on Windows 11
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: The plugin's logs
+      description: Settings → Plugins → the plugin → Logs. Remove anything private first.
+      render: text

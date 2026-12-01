@@ -1,0 +1,39 @@
+# Check an fpv-race-pits plugin in your own repository, with the same rules as the registry:
+#
+#   - uses: actions/checkout@v4
+#   - uses: actions/setup-node@v4      # for Node plugins
+#     with: { node-version: "20" }
+#   - uses: bob9/fpv-race-pits-plugins@main
+#     with:
+#       path: .                        # the folder with plugin.json
+#
+# When it's ready for the registry, copy the folder to plugins/<name>/ in a fork of
+# github.com/bob9/fpv-race-pits-plugins and open a pull request (docs/publishing.md).
+name: fpv-race-pits plugin check
+description: Checks an fpv-race-pits plugin the way the plugin registry does — plugin.json, files, security notes, its tests and a run in a stand-in app.
+branding:
+  icon: check-circle
+  color: orange
+inputs:
+  path:
+    description: The plugin folder (holding plugin.json).
+    default: "."
+  smoke:
+    description: Start the plugin in the stand-in app and play it a heat.
+    default: "true"
+  tests:
+    description: Run the plugin's own tests (test/, tests/, go test).
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PLUGIN_PATH: ${{ inputs.path }}
+        SMOKE: ${{ inputs.smoke }}
+        TESTS: ${{ inputs.tests }}
+      run: |
+        args=(--standalone --package)
+        [ "$SMOKE" = "true" ] && args+=(--smoke)
+        [ "$TESTS" = "true" ] && args+=(--run-tests)
+        python3 "$GITHUB_ACTION_PATH/scripts/validate.py" "$PLUGIN_PATH" "${args[@]}"

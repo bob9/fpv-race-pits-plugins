@@ -1,0 +1,87 @@
+# Publishes the registry when a pull request is merged: builds every package (Go plugins for every platform),
+# signs them with the fpv-race-pits plugin key, writes registry.json, the README table and llms-full.txt, and
+# commits them to main. fpv-race-pits reads registry.json from main, so the plugin shows up in the app's Browse
+# plugins within minutes (the app re-reads the catalogue every few hours, and when Browse opens).
+#
+# Secrets (Settings → Secrets and variables → Actions; docs/maintainers.md):
+#   PLUGIN_SIGNING_KEY       the minisign secret key file's contents. Missing: packages are published unsigned.
+#   PLUGIN_SIGNING_PASSWORD  its password, if it has one.
+#   REGISTRY_PUSH_TOKEN      optional: a token that may push to main, if main is protected against the Actions bot.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "categories.json"
+      - "removed.json"
+      - "scripts/**"
+      - "sdk/keys/**"
+      - "docs/plugin.schema.json"
+      - ".github/workflows/publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: registry
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.REGISTRY_PUSH_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sdk/go/go.mod
+          cache: false
+
+      - name: Check every plugin
+        run: python3 scripts/validate.py --quiet
+
+      - name: Build the packages and registry.json
+        run: python3 scripts/build-registry.py
+
+      - name: Sign the packages
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+          PLUGIN_SIGNING_PASSWORD: ${{ secrets.PLUGIN_SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$PLUGIN_SIGNING_KEY" ]; then
+            echo "::notice::PLUGIN_SIGNING_KEY isn't set: the packages are published unsigned (docs/maintainers.md)."
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq minisign
+          python3 scripts/sign-packages.py
+          python3 scripts/build-registry.py --quiet
+
+      - name: Docs for AI agents (llms-full.txt)
+        run: python3 scripts/build-docs.py
+
+      - name: Commit what changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A registry.json packages README.md llms-full.txt
+          if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
+          git commit -q -m "Publish the registry (${GITHUB_SHA::7})"
+          for attempt in 1 2 3; do
+            if git push -q; then echo "published"; exit 0; fi
+            git pull -q --rebase origin main
+          done
+          echo "::error::couldn't push to main: allow the Actions bot to push, or set REGISTRY_PUSH_TOKEN (docs/maintainers.md)"
+          exit 1
