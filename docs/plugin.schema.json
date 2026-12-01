@@ -2,17 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fpv-race-pits.com/schemas/plugin.schema.json",
   "title": "fpv-race-pits plugin manifest (plugin.json)",
-  "description": "See docs/plugins/README.md. Protocol 1.1.",
+  "description": "Protocol 1.2 manifest with the registry's listing fields (type, categories, keywords, screenshots, sourceUrl, minAppVersion, license) and contents for no-code plugins. 1.1 manifests stay valid. Guide: https://github.com/bob9/fpv-race-pits-plugins/tree/main/docs",
   "type": "object",
   "required": [
     "id",
     "name",
-    "version",
-    "capabilities"
+    "version"
   ],
   "properties": {
     "$schema": {
-      "type": "string"
+      "type": "string",
+      "description": "Optional: https://fpv-race-pits.com/schemas/plugin.schema.json (editors then check the file as you type)."
     },
     "manifestVersion": {
       "const": 1
@@ -25,35 +25,107 @@
     },
     "name": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Shown in the app. Keep it short (the registry wants 40 characters or fewer)."
     },
     "version": {
       "type": "string",
-      "description": "Semver."
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "description": "Semver (1.4.0, 2.0.0-beta.1). Raise it for every change you publish."
     },
-    "author": {
-      "type": "string"
+    "type": {
+      "enum": [
+        "theme",
+        "scene",
+        "overlay",
+        "integration",
+        "timer",
+        "voice",
+        "ai-tool",
+        "automation",
+        "other"
+      ],
+      "description": "What kind of plugin it is (docs/concepts/plugin-types.md); Browse filters by it. A theme, scene or overlay without entry is content only: it runs no code and brings contents. Optional for older plugins (the app infers it); the registry requires it."
     },
     "description": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 500,
+      "description": "One or two sentences: what it does for a club. The registry wants 20-300 characters."
+    },
+    "author": {
+      "type": "string",
+      "description": "You or your club, as it should appear in the app."
+    },
+    "license": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.+-]+( (OR|AND|WITH) [A-Za-z0-9.+-]+)*$",
+      "description": "SPDX licence id (MIT, Apache-2.0, GPL-3.0-only …). The registry requires it."
     },
     "homepage": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "description": "Where people learn more (http or https)."
     },
-    "license": {
-      "type": "string"
+    "sourceUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Where the source lives (a repository or a folder in one). The registry fills it in for plugins in its own plugins/ folder."
     },
     "icon": {
       "type": "string",
-      "description": "png/svg path in the plugin folder."
+      "description": "png or svg in the plugin folder (square, 256 KB or less; no scripts in an svg)."
+    },
+    "screenshots": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^(https://[^\\s]+|(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+)$",
+        "description": "A png, jpg or webp in the plugin folder (1 MB or less, 16:9 looks best), or an https address."
+      },
+      "description": "Pictures of the plugin at work, shown in Browse plugins. The first one is the card picture."
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$"
+      },
+      "description": "1-3 ids from the registry's categories.json (streaming, results, timing …); Browse filters by them."
+    },
+    "keywords": {
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 32,
+        "pattern": "^[a-z0-9][a-z0-9 .+#-]*$"
+      },
+      "description": "Lowercase words people search for (discord, obs, lapRF → laprf)."
+    },
+    "minAppVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "description": "The oldest fpv-race-pits it runs on (semver). minHostVersion's newer name; give either."
     },
     "minHostVersion": {
-      "type": "string"
+      "type": "string",
+      "description": "The older name of minAppVersion (semver)."
     },
     "protocol": {
       "type": "string",
-      "pattern": "^1(\\.[0-9]+)?$"
+      "pattern": "^1(\\.[0-9]+)?$",
+      "description": "\"1\", \"1.1\" or \"1.2\": the newest protocol the plugin needs (a 1.2 manifest needs a 1.2 host)."
     },
     "transport": {
       "enum": [
@@ -113,7 +185,6 @@
     },
     "capabilities": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "enum": [
           "timer",
@@ -131,7 +202,9 @@
           "event-sync",
           "scene-source"
         ]
-      }
+      },
+      "description": "What it provides. Code plugins list at least one; a content-only plugin (theme, scene) lists none.",
+      "uniqueItems": true
     },
     "permissions": {
       "type": "array",
@@ -147,7 +220,9 @@
           "notifications",
           "sync.write"
         ]
-      }
+      },
+      "uniqueItems": true,
+      "description": "What it may do (the user approves these). Ask for the fewest that work."
     },
     "networkHosts": {
       "type": "array",
@@ -155,6 +230,52 @@
         "type": "string"
       },
       "description": "Hosts net.fetch may reach; needs the network permission."
+    },
+    "apiScopes": {
+      "type": "array",
+      "description": "1.2: REST scopes of the token the host mints on each start (initialize.host.api). The user allows each as the permission \"api:<scope>\". Never admin, plugins or pilot.",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "read",
+          "stream",
+          "events:write",
+          "pilots:write",
+          "race-control",
+          "laps:write",
+          "results:write",
+          "timers",
+          "video",
+          "broadcast",
+          "audio",
+          "ai",
+          "elrs",
+          "sync",
+          "settings"
+        ]
+      }
+    },
+    "adopt": {
+      "type": "object",
+      "description": "1.2: data a built-in predecessor kept, copied into this plugin's KV once. Honoured only for a package signed with the fpv-race-pits plugin key, and only for what the app allows this plugin (never core data).",
+      "properties": {
+        "collections": {
+          "type": "object",
+          "description": "Legacy collection (or \"collection/docId\") → KV collection.",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          }
+        },
+        "settings": {
+          "type": "object",
+          "description": "Legacy settings key → \"<kv collection>/<id>\".",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}/[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$"
+          }
+        }
+      }
     },
     "subscribe": {
       "type": "array",
@@ -242,6 +363,10 @@
           },
           "paramsSchema": {
             "type": "object"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "1.2: an RPC-style action the plugin's own pages call; kept out of action lists."
           }
         }
       }
@@ -566,8 +691,701 @@
               "type": "boolean"
             }
           }
+        },
+        "slots": {
+          "type": "array",
+          "description": "1.2: places on core screens the plugin fills (events.list.actions, events.get.sources, brackets.bracket.status, settings.website.sections, …).",
+          "items": {
+            "type": "object",
+            "required": [
+              "slot",
+              "kind"
+            ],
+            "properties": {
+              "slot": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)+$"
+              },
+              "kind": {
+                "enum": [
+                  "button",
+                  "link",
+                  "status",
+                  "text",
+                  "panel",
+                  "source"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "description": "The button's words; a text slot's sentence."
+              },
+              "icon": {
+                "type": "string"
+              },
+              "page": {
+                "type": "string",
+                "description": "One of contributes.pages (a dialog for button and source, inline for panel)."
+              },
+              "action": {
+                "type": "string",
+                "description": "One of actions, run with {context}; a status action answers {text, tone}."
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^/",
+                "description": "An app path."
+              },
+              "when": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Reads the plugin's ui state (ui.setState): names joined by &&, each may start with !, e.g. \"linked && !busy\"."
+              },
+              "order": {
+                "type": "integer",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "context": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The context keys it wants (default all)."
+              }
+            }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "description": "1.2: ⌘K entries (one of page, action or to).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "label": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20
+              },
+              "page": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "when": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Reads the plugin's ui state (ui.setState): names joined by &&, each may start with !, e.g. \"linked && !busy\"."
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "description": "1.2: stored source strings the plugin names (\"From {label}\").",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              "label": {
+                "type": "string"
+              },
+              "kinds": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "registration",
+                    "media",
+                    "import",
+                    "elrs-uid",
+                    "elrs-layout"
+                  ]
+                }
+              },
+              "clubImport": {
+                "type": "boolean",
+                "description": "Pictures from it were imported by the club (a pilot's own profile picture wins)."
+              },
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "destinations": {
+          "type": "array",
+          "description": "1.2: places the plugin sends an event's results to. With 2+ destinations connected, the race director ticks per event where results go; sync.push names the chosen ones.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "contents": {
+      "type": "object",
+      "description": "What a content-only plugin brings (type theme, scene or overlay, with no entry): files the app imports when the plugin is turned on and takes out again when it is turned off or removed. No code runs, so it asks for no permissions and has no actions, settings or capabilities (except scene-source for URL scenes).",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "skins": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.(json|frpskin)$"
+          },
+          "description": "Skins: a skin document (.json, pictures and fonts inline) or a .frpskin package (Settings → Skins → More → Export). Each becomes a skin in Settings → Skins; the club chooses when to wear it."
+        },
+        "views": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.frpview$"
+          },
+          "description": "Screens: .frpview files (Broadcast → Custom views → Share file). Each becomes a custom screen the club can put on the stream or the big screen."
+        }
+      }
+    },
+    "bundledBinaries": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "Registry review field (the app ignores it): compiled files committed in the plugin folder, each with where it was built from. The registry refuses compiled files that aren't listed here, and reviewers check each one.",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sourceUrl",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 10
+          }
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "contents"
+          ]
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "capabilities"
+            ],
+            "properties": {
+              "capabilities": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "theme",
+                  "scene",
+                  "overlay"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "entry"
+                  ]
+                },
+                {
+                  "required": [
+                    "transport"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contents"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "entry"
+              ]
+            },
+            {
+              "required": [
+                "transport"
+              ],
+              "properties": {
+                "transport": {
+                  "const": "websocket"
+                }
+              }
+            },
+            {
+              "required": [
+                "actions"
+              ]
+            },
+            {
+              "required": [
+                "settings"
+              ]
+            },
+            {
+              "required": [
+                "subscribe"
+              ]
+            },
+            {
+              "required": [
+                "publish"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "type": {
+            "enum": [
+              "theme",
+              "scene",
+              "overlay"
+            ]
+          },
+          "capabilities": {
+            "maxItems": 1,
+            "items": {
+              "const": "scene-source"
+            }
+          },
+          "permissions": {
+            "maxItems": 0
+          },
+          "networkHosts": {
+            "maxItems": 0
+          },
+          "apiScopes": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "theme"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "contents"
+        ],
+        "properties": {
+          "contents": {
+            "required": [
+              "skins"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "scene"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "entry"
+            ]
+          },
+          {
+            "required": [
+              "transport"
+            ]
+          },
+          {
+            "required": [
+              "contents"
+            ],
+            "properties": {
+              "contents": {
+                "required": [
+                  "views"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "contributes"
+            ],
+            "properties": {
+              "contributes": {
+                "required": [
+                  "sceneSources"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "overlay"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "ui"
+            ],
+            "properties": {
+              "ui": {
+                "required": [
+                  "panels"
+                ],
+                "properties": {
+                  "panels": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "contributes"
+            ],
+            "properties": {
+              "contributes": {
+                "required": [
+                  "sceneSources"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "contributes"
+            ],
+            "properties": {
+              "contributes": {
+                "required": [
+                  "feeds"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "contributes"
+            ],
+            "properties": {
+              "contributes": {
+                "required": [
+                  "pages"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "contents"
+            ],
+            "properties": {
+              "contents": {
+                "required": [
+                  "views"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "integration",
+              "timer",
+              "voice",
+              "ai-tool",
+              "automation",
+              "other"
+            ]
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "entry"
+            ]
+          },
+          {
+            "required": [
+              "transport"
+            ],
+            "properties": {
+              "transport": {
+                "const": "websocket"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "timer"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "capabilities"
+        ],
+        "properties": {
+          "capabilities": {
+            "contains": {
+              "const": "timer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "voice"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "capabilities"
+        ],
+        "properties": {
+          "capabilities": {
+            "contains": {
+              "const": "voice"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "ai-tool"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "contributes"
+        ],
+        "properties": {
+          "contributes": {
+            "required": [
+              "tools"
+            ],
+            "properties": {
+              "tools": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "automation"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "subscribe"
+            ],
+            "properties": {
+              "subscribe": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "contributes"
+            ],
+            "properties": {
+              "contributes": {
+                "required": [
+                  "webhooks"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "networkHosts"
+        ],
+        "properties": {
+          "networkHosts": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "network"
+            }
+          }
+        }
+      }
+    }
+  ]
 }

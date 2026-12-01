@@ -1,0 +1,4 @@
+{
+  "$comment": "Plugins taken out of the registry, with the reason. Their ids can't be used again, and the app warns clubs that still have one installed. Add an entry here (and delete the plugin's folder) in the same pull request.",
+  "removed": []
+}

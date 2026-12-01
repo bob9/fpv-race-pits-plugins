@@ -1,0 +1,19 @@
+{
+  "$comment": "The categories Browse plugins filters by. A plugin lists 1-3 of these ids in plugin.json \"categories\". To add one, open a pull request that changes this file (and says which plugins need it).",
+  "categories": [
+    { "id": "streaming", "name": "Streaming & OBS", "description": "Stream scenes, OBS, YouTube and Twitch." },
+    { "id": "screens", "name": "Screens & overlays", "description": "Panels, widgets, the big screen and live overlays." },
+    { "id": "timing", "name": "Timing & hardware", "description": "Lap timers, gates, LEDs and other hardware." },
+    { "id": "race-formats", "name": "Race formats & points", "description": "New ways to run heats, brackets and points." },
+    { "id": "results", "name": "Results & standings", "description": "Results, standings, records and reports." },
+    { "id": "club-platforms", "name": "Club platforms & sync", "description": "National bodies, league and event websites, event sync." },
+    { "id": "notifications", "name": "Chat & notifications", "description": "Discord, Slack, email, SMS and other messages." },
+    { "id": "voice", "name": "Voice & audio", "description": "Caller voices, text to speech and sounds." },
+    { "id": "ai", "name": "AI & agents", "description": "Tools for AI agents and AI features." },
+    { "id": "branding", "name": "Branding & themes", "description": "Skins, colours, fonts and backgrounds." },
+    { "id": "data", "name": "Data & exports", "description": "Spreadsheets, logs, backups and data feeds." },
+    { "id": "pilots", "name": "Pilots & check-in", "description": "Registration, check-in and pilot phones." },
+    { "id": "video", "name": "Video & replay", "description": "Cameras, video processing and replay." },
+    { "id": "examples", "name": "Examples", "description": "Small plugins to learn from." }
+  ]
+}
