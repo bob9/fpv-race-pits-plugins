@@ -1,40 +1,464 @@
 {
-  "$comment": "The fpv-race-pits plugin registry. Built by scripts/build-registry.py from plugins/*: don't edit by hand.",
+  "$comment": "The fpv-race-pits plugin registry. Built by scripts/build-registry.py from plugins/* when a pull request is merged: don't edit by hand. Format: docs/reference/registry.md.",
+  "schemaVersion": 2,
+  "repository": "https://github.com/bob9/fpv-race-pits-plugins",
+  "types": [
+    {
+      "id": "theme",
+      "name": "Theme",
+      "description": "A skin: colours, fonts, backgrounds and overlay frames for every screen. Content only: no code runs.",
+      "code": "never"
+    },
+    {
+      "id": "scene",
+      "name": "Scene pack",
+      "description": "Stream screens (.frpview) and scene sources for OBS and the big screen. Usually content only.",
+      "code": "optional"
+    },
+    {
+      "id": "overlay",
+      "name": "Overlay or widget",
+      "description": "A live panel, page, data feed or OBS overlay: code, or screens without code.",
+      "code": "optional"
+    },
+    {
+      "id": "integration",
+      "name": "Integration",
+      "description": "A link to another system: a club or national platform, a chat service, an event sync.",
+      "code": "always"
+    },
+    {
+      "id": "timer",
+      "name": "Timer",
+      "description": "Lap-timing hardware or a timing service (the timer capability).",
+      "code": "always"
+    },
+    {
+      "id": "voice",
+      "name": "Voice",
+      "description": "A text-to-speech voice for the race caller (the voice capability).",
+      "code": "always"
+    },
+    {
+      "id": "ai-tool",
+      "name": "AI tool",
+      "description": "Tools AI agents can call through fpv-race-pits' MCP server, backed by the plugin's actions.",
+      "code": "always"
+    },
+    {
+      "id": "automation",
+      "name": "Automation",
+      "description": "Does something by itself when things happen: on a lap, a result, a webhook.",
+      "code": "always"
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "description": "Anything else.",
+      "code": "always"
+    }
+  ],
+  "categories": [
+    {
+      "id": "streaming",
+      "name": "Streaming & OBS",
+      "description": "Stream scenes, OBS, YouTube and Twitch."
+    },
+    {
+      "id": "screens",
+      "name": "Screens & overlays",
+      "description": "Panels, widgets, the big screen and live overlays."
+    },
+    {
+      "id": "timing",
+      "name": "Timing & hardware",
+      "description": "Lap timers, gates, LEDs and other hardware."
+    },
+    {
+      "id": "race-formats",
+      "name": "Race formats & points",
+      "description": "New ways to run heats, brackets and points."
+    },
+    {
+      "id": "results",
+      "name": "Results & standings",
+      "description": "Results, standings, records and reports."
+    },
+    {
+      "id": "club-platforms",
+      "name": "Club platforms & sync",
+      "description": "National bodies, league and event websites, event sync."
+    },
+    {
+      "id": "notifications",
+      "name": "Chat & notifications",
+      "description": "Discord, Slack, email, SMS and other messages."
+    },
+    {
+      "id": "voice",
+      "name": "Voice & audio",
+      "description": "Caller voices, text to speech and sounds."
+    },
+    {
+      "id": "ai",
+      "name": "AI & agents",
+      "description": "Tools for AI agents and AI features."
+    },
+    {
+      "id": "branding",
+      "name": "Branding & themes",
+      "description": "Skins, colours, fonts and backgrounds."
+    },
+    {
+      "id": "data",
+      "name": "Data & exports",
+      "description": "Spreadsheets, logs, backups and data feeds."
+    },
+    {
+      "id": "pilots",
+      "name": "Pilots & check-in",
+      "description": "Registration, check-in and pilot phones."
+    },
+    {
+      "id": "video",
+      "name": "Video & replay",
+      "description": "Cameras, video processing and replay."
+    },
+    {
+      "id": "examples",
+      "name": "Examples",
+      "description": "Small plugins to learn from."
+    }
+  ],
+  "removed": [],
   "plugins": [
+    {
+      "id": "dev.fpvracepits.carbon-theme",
+      "name": "Carbon",
+      "version": "1.0.0",
+      "type": "theme",
+      "description": "A carbon-fibre look for race night: graphite panels, a signal-orange accent and crisp white numbers on the stream and the big screen.",
+      "author": "fpv-race-pits",
+      "license": "MIT",
+      "categories": [
+        "branding"
+      ],
+      "keywords": [
+        "carbon",
+        "dark",
+        "orange",
+        "motorsport",
+        "theme"
+      ],
+      "capabilities": [],
+      "permissions": [],
+      "networkHosts": [],
+      "apiScopes": [],
+      "permissionsText": [],
+      "adds": [
+        {
+          "kind": "skin",
+          "count": 1,
+          "names": [
+            "carbon.json"
+          ],
+          "text": "1 skin"
+        }
+      ],
+      "contentOnly": true,
+      "runtime": null,
+      "icon": null,
+      "screenshots": [
+        "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/plugins/carbon-theme/screenshots/preview.png"
+      ],
+      "homepage": "https://fpv-race-pits.com",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins/carbon-theme",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugins/blob/main/plugins/carbon-theme/README.md",
+      "minAppVersion": null,
+      "minHostVersion": null,
+      "protocol": "1.2",
+      "whatsNew": "- First version.",
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.carbon-theme-1.0.0.zip",
+      "sha256": "2b8385ce1e853447cad4d8fb56150025797c48044f5f8604836b80a2ea193578",
+      "size": 6024,
+      "signed": false,
+      "signedBy": null,
+      "artifacts": null,
+      "verified": true
+    },
+    {
+      "id": "dev.fpvracepits.finals-screens",
+      "name": "Finals screens",
+      "version": "1.0.0",
+      "type": "scene",
+      "description": "Three stream screens for finals night: the race over the pilot cameras, the bracket between heats, and the podium.",
+      "author": "fpv-race-pits",
+      "license": "MIT",
+      "categories": [
+        "streaming",
+        "screens"
+      ],
+      "keywords": [
+        "finals",
+        "bracket",
+        "podium",
+        "obs",
+        "stream",
+        "big screen"
+      ],
+      "capabilities": [],
+      "permissions": [],
+      "networkHosts": [],
+      "apiScopes": [],
+      "permissionsText": [],
+      "adds": [
+        {
+          "kind": "screen",
+          "count": 3,
+          "names": [
+            "finals-race",
+            "finals-bracket",
+            "podium"
+          ],
+          "text": "3 stream screens"
+        }
+      ],
+      "contentOnly": true,
+      "runtime": null,
+      "icon": null,
+      "screenshots": [
+        "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/plugins/finals-screens/screenshots/finals-race.png",
+        "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/plugins/finals-screens/screenshots/finals-bracket.png",
+        "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/plugins/finals-screens/screenshots/podium.png"
+      ],
+      "homepage": "https://fpv-race-pits.com",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins/finals-screens",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugins/blob/main/plugins/finals-screens/README.md",
+      "minAppVersion": null,
+      "minHostVersion": null,
+      "protocol": "1.2",
+      "whatsNew": "- First version.",
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.finals-screens-1.0.0.zip",
+      "sha256": "41d025a3442ee6f92a86b87c136d77980c3f95de4f87315cbf6dbbd753f2ed04",
+      "size": 10898,
+      "signed": false,
+      "signedBy": null,
+      "artifacts": null,
+      "verified": true
+    },
     {
       "id": "dev.fpvracepits.lap-ticker",
       "name": "Lap ticker",
-      "version": "1.0.0",
-      "author": "fpv-race-pits",
+      "version": "1.0.1",
+      "type": "overlay",
       "description": "A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel.",
+      "author": "fpv-race-pits",
+      "license": "MIT",
+      "categories": [
+        "screens",
+        "examples"
+      ],
+      "keywords": [
+        "lap ticker",
+        "live",
+        "personal best",
+        "panel",
+        "example"
+      ],
       "capabilities": [
         "events",
         "ui"
       ],
       "permissions": [],
-      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.lap-ticker-1.0.0.zip",
-      "sha256": "499653e974591b43c33355b8c2bc3749c80eb00ba0581ec292c06dd7161be5ab",
+      "networkHosts": [],
+      "apiScopes": [],
+      "permissionsText": [],
+      "adds": [
+        {
+          "kind": "panel",
+          "count": 1,
+          "names": [
+            "Lap ticker"
+          ],
+          "text": "1 panel: Lap ticker"
+        },
+        {
+          "kind": "action",
+          "count": 2,
+          "names": [
+            "Current ticker",
+            "Clear the ticker"
+          ],
+          "text": "2 buttons: Current ticker, Clear the ticker"
+        },
+        {
+          "kind": "settings",
+          "count": 4,
+          "names": [],
+          "text": "4 settings"
+        }
+      ],
+      "contentOnly": false,
+      "runtime": "node",
+      "icon": null,
+      "screenshots": [
+        "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/plugins/lap-ticker/screenshots/ticker.png"
+      ],
       "homepage": "https://fpv-race-pits.com",
-      "verified": true,
-      "runtime": "node"
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins/lap-ticker",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugins/blob/main/plugins/lap-ticker/README.md",
+      "minAppVersion": null,
+      "minHostVersion": null,
+      "protocol": "1",
+      "whatsNew": "- Listed with its type (overlay), categories, keywords and a picture; the SDK is protocol 1.2.",
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.lap-ticker-1.0.1.zip",
+      "sha256": "e17b7b3ab7ef283adb68ffc4d45684dfe646ac3ab4400bb631942e2b7676d898",
+      "size": 13662,
+      "signed": false,
+      "signedBy": null,
+      "artifacts": null,
+      "verified": true
     },
     {
       "id": "dev.fpvracepits.race-log",
       "name": "Race log (CSV)",
-      "version": "1.0.0",
-      "author": "fpv-race-pits",
+      "version": "1.0.1",
+      "type": "automation",
       "description": "Writes every lap to a spreadsheet-friendly CSV file in the plugin's data folder. A small Python example.",
+      "author": "fpv-race-pits",
+      "license": "MIT",
+      "categories": [
+        "data",
+        "results",
+        "examples"
+      ],
+      "keywords": [
+        "csv",
+        "spreadsheet",
+        "excel",
+        "lap log",
+        "export",
+        "example"
+      ],
       "capabilities": [
         "events"
       ],
       "permissions": [
         "files"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.race-log-1.0.0.zip",
-      "sha256": "1fbee46188154c47803781443c9df77ec0d4f64e615acf94b9524696ee02c4eb",
+      "networkHosts": [],
+      "apiScopes": [],
+      "permissionsText": [
+        {
+          "permission": "files",
+          "text": "Keep files in its own folder on this computer"
+        }
+      ],
+      "adds": [
+        {
+          "kind": "action",
+          "count": 1,
+          "names": [
+            "File summary"
+          ],
+          "text": "1 button: File summary"
+        },
+        {
+          "kind": "settings",
+          "count": 3,
+          "names": [],
+          "text": "3 settings"
+        }
+      ],
+      "contentOnly": false,
+      "runtime": "python3",
+      "icon": null,
+      "screenshots": [],
       "homepage": "https://fpv-race-pits.com",
-      "verified": true,
-      "runtime": "python3"
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins/race-log",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugins/blob/main/plugins/race-log/README.md",
+      "minAppVersion": null,
+      "minHostVersion": null,
+      "protocol": "1",
+      "whatsNew": "- Listed with its type (automation), categories and keywords; the SDK is protocol 1.2.",
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.race-log-1.0.1.zip",
+      "sha256": "828742348e4e554547b0acf66758fbe37831daac27d15a899fc8ce91e9d12613",
+      "size": 8998,
+      "signed": false,
+      "signedBy": null,
+      "artifacts": null,
+      "verified": true
+    },
+    {
+      "id": "dev.fpvracepits.race-stats",
+      "name": "Race stats for AI agents",
+      "version": "1.0.0",
+      "type": "ai-tool",
+      "description": "Gives AI agents tools to answer questions about today's racing: the fastest laps, one pilot's day, and who flies the most consistent laps.",
+      "author": "fpv-race-pits",
+      "license": "MIT",
+      "categories": [
+        "ai",
+        "results"
+      ],
+      "keywords": [
+        "ai",
+        "agent",
+        "mcp",
+        "claude",
+        "chatgpt",
+        "statistics",
+        "fastest lap",
+        "consistency"
+      ],
+      "capabilities": [
+        "events"
+      ],
+      "permissions": [],
+      "networkHosts": [],
+      "apiScopes": [],
+      "permissionsText": [],
+      "adds": [
+        {
+          "kind": "ai-tool",
+          "count": 3,
+          "names": [
+            "Fastest laps today",
+            "A pilot's day",
+            "Most consistent pilots"
+          ],
+          "text": "3 tools for AI agents: Fastest laps today, A pilot's day, Most consistent pilots"
+        },
+        {
+          "kind": "action",
+          "count": 4,
+          "names": [
+            "Fastest laps today",
+            "A pilot's day",
+            "Most consistent pilots",
+            "Start a new day"
+          ],
+          "text": "4 buttons: Fastest laps today, A pilot's day, Most consistent pilots, Start a new day"
+        }
+      ],
+      "contentOnly": false,
+      "runtime": "node",
+      "icon": null,
+      "screenshots": [],
+      "homepage": "https://fpv-race-pits.com",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins/race-stats",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugins/blob/main/plugins/race-stats/README.md",
+      "minAppVersion": null,
+      "minHostVersion": null,
+      "protocol": "1.1",
+      "whatsNew": "- First version.",
+      "downloadUrl": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/dev.fpvracepits.race-stats-1.0.0.zip",
+      "sha256": "0e1a5547184ed1f0b3f365b6e0627c4cb586576a622610f8ac61069e5d6b17c3",
+      "size": 9407,
+      "signed": false,
+      "signedBy": null,
+      "artifacts": null,
+      "verified": true
     }
   ]
 }
