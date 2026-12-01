@@ -1,0 +1,22 @@
+{
+  "format": "fpv-race-pits-view",
+  "version": 1,
+  "exportedAt": "2026-12-01T00:00:00Z",
+  "view": {
+    "name": "Podium",
+    "description": "After the final: the results of the last heat, big, with the fastest lap of the event.",
+    "size": "1920x1080",
+    "background": "theme",
+    "theme": {"look": "pro"},
+    "grid": {"columns": 12, "rows": 12, "gap": 16, "padding": 48},
+    "widgets": [
+      {"id": "title", "type": "text", "col": 1, "row": 1, "colSpan": 12, "rowSpan": 2, "props": {"text": "Champions", "size": "xl", "style": "headline", "align": "center", "valign": "middle"}},
+      {"id": "results", "type": "results", "col": 3, "row": 3, "colSpan": 8, "rowSpan": 7, "props": {}},
+      {"id": "fastest", "type": "fastest-lap", "col": 4, "row": 10, "colSpan": 6, "rowSpan": 2, "props": {"scope": "event"}},
+      {"id": "sponsors", "type": "sponsors", "col": 1, "row": 12, "colSpan": 12, "rowSpan": 1, "props": {"mode": "rotate", "everySeconds": 8}}
+    ],
+    "eventId": null,
+    "scene": true
+  },
+  "assets": []
+}

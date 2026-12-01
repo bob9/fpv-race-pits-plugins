@@ -2,11 +2,15 @@
   "manifestVersion": 1,
   "id": "dev.fpvracepits.lap-ticker",
   "name": "Lap ticker",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "type": "overlay",
   "author": "fpv-race-pits",
   "description": "A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel.",
   "homepage": "https://fpv-race-pits.com",
   "license": "MIT",
+  "categories": ["screens", "examples"],
+  "keywords": ["lap ticker", "live", "personal best", "panel", "example"],
+  "screenshots": ["screenshots/ticker.png"],
   "protocol": "1",
   "entry": {
     "run": { "default": { "command": "node", "args": ["main.mjs"] } }

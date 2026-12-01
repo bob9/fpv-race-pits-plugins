@@ -2,11 +2,14 @@
   "manifestVersion": 1,
   "id": "dev.fpvracepits.race-log",
   "name": "Race log (CSV)",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "type": "automation",
   "author": "fpv-race-pits",
   "description": "Writes every lap to a spreadsheet-friendly CSV file in the plugin's data folder. A small Python example.",
   "homepage": "https://fpv-race-pits.com",
   "license": "MIT",
+  "categories": ["data", "results", "examples"],
+  "keywords": ["csv", "spreadsheet", "excel", "lap log", "export", "example"],
   "protocol": "1",
   "entry": {
     "run": {

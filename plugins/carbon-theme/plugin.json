@@ -1,0 +1,16 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.carbon-theme",
+  "name": "Carbon",
+  "version": "1.0.0",
+  "type": "theme",
+  "description": "A carbon-fibre look for race night: graphite panels, a signal-orange accent and crisp white numbers on the stream and the big screen.",
+  "author": "fpv-race-pits",
+  "license": "MIT",
+  "categories": ["branding"],
+  "keywords": ["carbon", "dark", "orange", "motorsport", "theme"],
+  "screenshots": ["screenshots/preview.png"],
+  "contents": {"skins": ["skins/carbon.json"]},
+  "homepage": "https://fpv-race-pits.com"
+}

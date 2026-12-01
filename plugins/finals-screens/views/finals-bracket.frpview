@@ -1,0 +1,24 @@
+{
+  "format": "fpv-race-pits-view",
+  "version": 1,
+  "exportedAt": "2026-12-01T00:00:00Z",
+  "view": {
+    "name": "Finals: bracket",
+    "description": "Between heats: the whole bracket, who flies next and the countdown to launch.",
+    "size": "1920x1080",
+    "background": "theme",
+    "theme": {"look": "pro"},
+    "grid": {"columns": 12, "rows": 12, "gap": 16, "padding": 40},
+    "widgets": [
+      {"id": "title", "type": "text", "col": 1, "row": 1, "colSpan": 9, "rowSpan": 1, "props": {"text": "Finals", "size": "xl", "style": "headline"}},
+      {"id": "logo", "type": "logo", "col": 11, "row": 1, "colSpan": 2, "rowSpan": 2, "props": {"showName": false}},
+      {"id": "bracket", "type": "bracket", "col": 1, "row": 2, "colSpan": 9, "rowSpan": 10, "props": {}},
+      {"id": "next", "type": "up-next", "col": 10, "row": 3, "colSpan": 3, "rowSpan": 6, "props": {"which": "next"}},
+      {"id": "countdown", "type": "countdown", "col": 10, "row": 9, "colSpan": 3, "rowSpan": 2, "props": {"mode": "next-heat", "label": "Next heat in"}},
+      {"id": "sponsors", "type": "sponsors", "col": 1, "row": 12, "colSpan": 12, "rowSpan": 1, "props": {"mode": "rotate", "everySeconds": 8}}
+    ],
+    "eventId": null,
+    "scene": true
+  },
+  "assets": []
+}

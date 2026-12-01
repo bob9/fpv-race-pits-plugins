@@ -1,0 +1,88 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.race-stats",
+  "name": "Race stats for AI agents",
+  "version": "1.0.0",
+  "type": "ai-tool",
+  "description": "Gives AI agents tools to answer questions about today's racing: the fastest laps, one pilot's day, and who flies the most consistent laps.",
+  "author": "fpv-race-pits",
+  "license": "MIT",
+  "categories": ["ai", "results"],
+  "keywords": ["ai", "agent", "mcp", "claude", "chatgpt", "statistics", "fastest lap", "consistency"],
+  "protocol": "1.1",
+  "entry": {
+    "run": {
+      "default": {"command": "node", "args": ["main.mjs"]}
+    }
+  },
+  "capabilities": ["events"],
+  "permissions": [],
+  "subscribe": ["race.lap"],
+  "actions": [
+    {
+      "name": "fastest-laps",
+      "title": "Fastest laps today",
+      "description": "The quickest laps today, optionally of one pilot.",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {"type": "integer", "title": "How many", "minimum": 1, "maximum": 50, "default": 5},
+          "pilot": {"type": "string", "title": "Only this pilot (name)"}
+        }
+      }
+    },
+    {
+      "name": "pilot-stats",
+      "title": "A pilot's day",
+      "description": "Laps, heats, best, average and median lap, spread and personal bests.",
+      "paramsSchema": {
+        "type": "object",
+        "required": ["pilot"],
+        "properties": {"pilot": {"type": "string", "title": "Pilot (name)"}}
+      }
+    },
+    {
+      "name": "consistency",
+      "title": "Most consistent pilots",
+      "description": "Pilots ranked by how even their laps are.",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {"type": "integer", "title": "How many", "minimum": 1, "maximum": 50, "default": 5},
+          "minLaps": {"type": "integer", "title": "Laps needed to count", "minimum": 2, "maximum": 100, "default": 3}
+        }
+      }
+    },
+    {"name": "reset", "title": "Start a new day", "description": "Forgets the laps counted so far."}
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "name": "fastest_laps",
+        "title": "Fastest laps today",
+        "description": "The fastest laps flown today (since the plugin started), quickest first, with the pilot and seconds. Give limit (default 5) and optionally pilot (a name) for one pilot's fastest laps. Use for \"what's the fastest lap today?\" or \"Zippy's best three laps\".",
+        "action": "fastest-laps",
+        "scope": "read",
+        "readOnly": true
+      },
+      {
+        "name": "pilot_stats",
+        "title": "A pilot's day",
+        "description": "One pilot's racing today: laps, heats, best, average and median lap in seconds, spread (standard deviation, smaller is steadier) and personal bests. Give pilot (a name; part of it works). If the pilot isn't found, the answer lists the pilots it knows.",
+        "action": "pilot-stats",
+        "scope": "read",
+        "readOnly": true
+      },
+      {
+        "name": "consistency_ranking",
+        "title": "Most consistent pilots",
+        "description": "Pilots ranked by how consistent their laps are today (smallest spread first), with laps flown and average lap. Only pilots with at least minLaps laps (default 3) count. Use for \"who's the most consistent pilot today?\".",
+        "action": "consistency",
+        "scope": "read",
+        "readOnly": true
+      }
+    ]
+  },
+  "homepage": "https://fpv-race-pits.com"
+}

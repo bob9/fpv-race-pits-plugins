@@ -1,0 +1,19 @@
+# Who reviews what. With "Require review from Code Owners" on main, a pull request needs an approval from one of the
+# owners of every path it changes (an author can't approve their own pull request, so a maintainer still merges).
+#
+# The registry's rules, tools, workflows and SDKs: the fpv-race-pits maintainers.
+*                               @bob9
+/.github/                       @bob9
+/scripts/                       @bob9
+/sdk/                           @bob9
+/docs/plugin.schema.json        @bob9
+/categories.json                @bob9
+/removed.json                   @bob9
+
+# Plugins: their authors, plus the maintainers. One line per plugin folder; scripts/new-plugin.py adds yours.
+# Authors review changes other people propose to their plugin, and update it by pull request themselves.
+/plugins/lap-ticker/            @bob9
+/plugins/race-log/              @bob9
+/plugins/carbon-theme/          @bob9
+/plugins/finals-screens/        @bob9
+/plugins/race-stats/            @bob9

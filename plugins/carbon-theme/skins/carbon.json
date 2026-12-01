@@ -1,0 +1,62 @@
+{
+  "format": "frpskin/1",
+  "id": "carbon",
+  "name": "Carbon",
+  "author": "fpv-race-pits",
+  "version": "1.0.0",
+  "description": "Graphite panels on a carbon-fibre weave, a signal-orange accent and crisp white numbers.",
+  "tags": ["dark", "carbon", "stream", "motorsport"],
+  "look": {
+    "mode": "dark",
+    "colors": {
+      "dark": {
+        "brand": "#FF6A13",
+        "onBrand": "#0B0B0C",
+        "accent": "#FF6A13",
+        "onAccent": "#0B0B0C",
+        "bg": "#0B0B0C",
+        "surface": "#151618",
+        "raised": "#1E2023",
+        "border": "#2E3135",
+        "text": "#F7F7F5",
+        "muted": "#A7ABB2",
+        "success": "#34D399",
+        "warning": "#FBBF24",
+        "danger": "#F43F5E",
+        "info": "#38BDF8",
+        "live": "#FF3B30",
+        "pb": "#A78BFA",
+        "lanes": ["#FF3B30", "#FF9500", "#FFCC00", "#34C759", "#00C7BE", "#0A84FF", "#AF52DE", "#FF2D92"]
+      },
+      "light": {
+        "brand": "#C2410C",
+        "onBrand": "#FFFFFF",
+        "accent": "#C2410C",
+        "onAccent": "#FFFFFF",
+        "bg": "#F2F2F0",
+        "surface": "#FFFFFF",
+        "raised": "#ECECEA",
+        "border": "#D4D4D0",
+        "text": "#141414",
+        "muted": "#55585E",
+        "success": "#047857",
+        "warning": "#92400E",
+        "danger": "#BE123C",
+        "info": "#0369A1",
+        "live": "#DC2626",
+        "pb": "#6D28D9"
+      }
+    },
+    "fonts": {"display": "archivo", "body": "inter", "mono": "jetbrains"},
+    "radius": 4,
+    "density": "compact",
+    "spacing": 0.95,
+    "shadow": "hard",
+    "motion": "snappy",
+    "panels": "solid",
+    "headings": "upper",
+    "background": "carbon",
+    "overlayLook": "pro"
+  },
+  "surfaces": {"stream": {"background": "carbon", "backgroundDim": 0.35}, "website": {"mode": "auto"}}
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://fpv-race-pits.com/schemas/plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "dev.fpvracepits.finals-screens",
+  "name": "Finals screens",
+  "version": "1.0.0",
+  "type": "scene",
+  "description": "Three stream screens for finals night: the race over the pilot cameras, the bracket between heats, and the podium.",
+  "author": "fpv-race-pits",
+  "license": "MIT",
+  "categories": ["streaming", "screens"],
+  "keywords": ["finals", "bracket", "podium", "obs", "stream", "big screen"],
+  "screenshots": ["screenshots/finals-race.png", "screenshots/finals-bracket.png", "screenshots/podium.png"],
+  "contents": {"views": ["views/finals-race.frpview", "views/finals-bracket.frpview", "views/podium.frpview"]},
+  "homepage": "https://fpv-race-pits.com"
+}
