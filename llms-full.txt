@@ -1402,7 +1402,7 @@ await p.api("POST", `/races/${raceId}/results/recalculate`);          // needs "
 ```
 
 The club allows each scope when they turn the plugin on (as `api:<scope>`); a route outside them answers
-`403 insufficient-scope`. The token works from this computer only, is named `plugin:<id>` in Settings → API tokens,
+`403 insufficient-scope`. The token works from this computer only, is named `plugin:<id>` in **Settings → API & developers**,
 is revoked when the plugin stops, and anything it changes shows as made by "plugin *name*". The SDKs refresh it on a
 401 (`api.refresh`). Scopes and what they allow: [permissions](permissions.md). The plugin's sandboxed pages can call
 the API with the same scopes through `fpvracepits:api`. Python: `p.api(method, path, body)`; Go: `p.API()`.
@@ -2035,7 +2035,7 @@ python3 scripts/validate.py plugins/gatebox --smoke
 ```
 
 The stand-in app prints every detection and status. Then in the app: load the folder in developer mode, choose the
-timer in the timer settings, and run a practice heat.
+timer in **Settings → Timers → Add timer**, and run a practice heat.
 
 
 ====================================================================================================
@@ -2116,7 +2116,7 @@ python3 scripts/devhost.py plugins/cloud-voice --speak "Pilots, arm your quads" 
 ```
 
 prints the voices and the format, sample rate, length and size of what it made. In the app, load the folder in
-developer mode and pick the voice in the caller settings.
+developer mode and pick the voice in **Settings → Sound & voice**.
 
 
 ====================================================================================================
@@ -3556,8 +3556,8 @@ More one-liners that make good plugins:
 
 ## B. An agent connected to fpv-race-pits
 
-With the app's MCP server connected (a token with the **plugins** scope) and **Developer mode** on (Settings →
-Plugins — only the race director can turn it on), an agent can build and test a plugin on the race laptop itself:
+With the app's MCP server connected (**Settings → AI agents**, a token with the **plugins** scope) and
+**Developer mode** on (**Settings → Plugins** — only the race director can turn it on), an agent can build and test a plugin on the race laptop itself:
 
 ```text
 scaffold_plugin {name, description}     → a Node.js plugin in plugin-dev/, loaded

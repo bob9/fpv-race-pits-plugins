@@ -72,4 +72,4 @@ python3 scripts/devhost.py plugins/cloud-voice --speak "Pilots, arm your quads" 
 ```
 
 prints the voices and the format, sample rate, length and size of what it made. In the app, load the folder in
-developer mode and pick the voice in the caller settings.
+developer mode and pick the voice in **Settings → Sound & voice**.

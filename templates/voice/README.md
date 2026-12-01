@@ -6,7 +6,7 @@ and languages it has.)
 
 ## What it adds
 
-- **Caller voices**: "Beep" (English), in **Settings → Voice**.
+- **Caller voices**: "Beep" (English), in **Settings → Sound & voice**.
 
 ## Settings
 

@@ -48,7 +48,7 @@ await p.api("POST", `/races/${raceId}/results/recalculate`);          // needs "
 ```
 
 The club allows each scope when they turn the plugin on (as `api:<scope>`); a route outside them answers
-`403 insufficient-scope`. The token works from this computer only, is named `plugin:<id>` in Settings → API tokens,
+`403 insufficient-scope`. The token works from this computer only, is named `plugin:<id>` in **Settings → API & developers**,
 is revoked when the plugin stops, and anything it changes shows as made by "plugin *name*". The SDKs refresh it on a
 401 (`api.refresh`). Scopes and what they allow: [permissions](permissions.md). The plugin's sandboxed pages can call
 the API with the same scopes through `fpvracepits:api`. Python: `p.api(method, path, body)`; Go: `p.API()`.

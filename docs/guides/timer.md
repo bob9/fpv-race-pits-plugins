@@ -106,4 +106,4 @@ python3 scripts/validate.py plugins/gatebox --smoke
 ```
 
 The stand-in app prints every detection and status. Then in the app: load the folder in developer mode, choose the
-timer in the timer settings, and run a practice heat.
+timer in **Settings → Timers → Add timer**, and run a practice heat.

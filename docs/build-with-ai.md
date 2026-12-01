@@ -45,8 +45,8 @@ More one-liners that make good plugins:
 
 ## B. An agent connected to fpv-race-pits
 
-With the app's MCP server connected (a token with the **plugins** scope) and **Developer mode** on (Settings →
-Plugins — only the race director can turn it on), an agent can build and test a plugin on the race laptop itself:
+With the app's MCP server connected (**Settings → AI agents**, a token with the **plugins** scope) and
+**Developer mode** on (**Settings → Plugins** — only the race director can turn it on), an agent can build and test a plugin on the race laptop itself:
 
 ```text
 scaffold_plugin {name, description}     → a Node.js plugin in plugin-dev/, loaded

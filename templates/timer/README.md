@@ -6,7 +6,7 @@ hardware. (Replace this with the hardware or service your timer talks to.)
 
 ## What it adds
 
-- **A timer**, "Pretend timer", in the timer list (Settings → Timing), up to 8 seats.
+- **A timer**, "Pretend timer", in **Settings → Timers → Add timer**, up to 8 seats.
 
 ## Settings
 
