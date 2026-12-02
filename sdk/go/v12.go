@@ -112,18 +112,34 @@ func (c *APIClient) Get(ctx context.Context, path string, out any) error {
 // JSON and decodes the answer into out (nil: discard). A refused request is
 // an *APIError.
 func (c *APIClient) Do(ctx context.Context, method, path string, body, out any) error {
+	var b []byte
+	ct := ""
+	if body != nil {
+		var err error
+		if b, err = json.Marshal(body); err != nil {
+			return err
+		}
+		ct = "application/json"
+	}
+	return c.sendWith(ctx, method, path, ct, b, body != nil, nil, out)
+}
+
+// DoRaw is Do with a body that isn't JSON: a picture, a file, a multipart
+// form (contentType says which; "" for none). Headers sets more request
+// headers (If-Match, Idempotency-Key); nil for none.
+func (c *APIClient) DoRaw(ctx context.Context, method, path, contentType string, body []byte, headers map[string]string, out any) error {
+	return c.sendWith(ctx, method, path, contentType, body, body != nil, headers, out)
+}
+
+func (c *APIClient) sendWith(ctx context.Context, method, path, contentType string, body []byte, hasBody bool, headers map[string]string, out any) error {
 	for attempt := 0; ; attempt++ {
 		a := c.current()
 		if a == nil || a.URL == "" || a.Token == "" {
 			return ErrNoAPI
 		}
 		var rd io.Reader
-		if body != nil {
-			b, err := json.Marshal(body)
-			if err != nil {
-				return err
-			}
-			rd = bytes.NewReader(b)
+		if hasBody {
+			rd = bytes.NewReader(body)
 		}
 		req, err := http.NewRequestWithContext(ctx, method, strings.TrimRight(a.URL, "/")+"/"+strings.TrimLeft(path, "/"), rd)
 		if err != nil {
@@ -131,8 +147,11 @@ func (c *APIClient) Do(ctx context.Context, method, path string, body, out any) 
 		}
 		req.Header.Set("Authorization", "Bearer "+a.Token)
 		req.Header.Set("Accept", "application/json")
-		if body != nil {
-			req.Header.Set("Content-Type", "application/json")
+		if hasBody && contentType != "" {
+			req.Header.Set("Content-Type", contentType)
+		}
+		for k, v := range headers {
+			req.Header.Set(k, v)
 		}
 		resp, err := c.http.Do(req)
 		if err != nil {
