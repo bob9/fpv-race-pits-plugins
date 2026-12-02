@@ -1,7 +1,8 @@
 # AGENTS.md — building fpv-race-pits plugins
 
-You are in the public plugin registry for fpv-race-pits, an FPV drone race-day app. A **plugin** is a folder in
-`plugins/<name>/` with a `plugin.json`; merged plugins appear in every app's **Settings → Plugins → Browse plugins**.
+You are in the public plugin registry for fpv-race-pits, an FPV drone race-day app. A **plugin** is its own public
+GitHub repository with a `plugin.json` at the top. This repository holds the tools, templates, SDKs and docs, and the
+list of plugins (`plugins.json`); listed plugins appear in every app's **Settings → Plugins → Browse plugins**.
 This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …). Follow it step by step.
 
 ## The loop
@@ -29,7 +30,9 @@ This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …).
 
    - The id is lowercase reverse-DNS of something the user owns: `com.<club>.<thing>` or
      `io.github.<github-login>.<thing>`. Never `dev.fpvracepits.*`, `com.fpvracepits.*` or `au.org.aufpv.*`.
-   - It makes `plugins/<last part of the id>/`, copies the SDK, and adds a `.github/CODEOWNERS` line.
+   - It makes `../<last part of the id>/`, next to this checkout, as the plugin's own git repository: the template,
+     the SDK, a `LICENSE` and `.github/workflows/check.yml` (the registry's check). `--folder` puts it elsewhere;
+     `--no-git` skips `git init`. The commands below run from this checkout.
 
 3. **Write it.** Read the template's files first, then the guide for the type (`docs/guides/<type>.md`).
    - Keep logic in pure functions (`lib.mjs`, a `.py` module) and test them (`test/*.test.mjs` with `node:test`,
@@ -42,25 +45,29 @@ This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …).
 4. **Run it without the app:**
 
    ```sh
-   python3 scripts/devhost.py plugins/<name> --race                     # a simulated heat
-   python3 scripts/devhost.py plugins/<name> --action <action>          # press a button
-   python3 scripts/devhost.py plugins/<name> --tool <tool>='{"k": 1}'   # call an AI tool
+   python3 scripts/devhost.py ../<name> --race                     # a simulated heat
+   python3 scripts/devhost.py ../<name> --action <action>          # press a button
+   python3 scripts/devhost.py ../<name> --tool <tool>='{"k": 1}'   # call an AI tool
    ```
 
    Read every `✗` line: refused calls, stdout pollution, crashes.
 
-5. **Validate until clean** — this is the same check CI runs on the pull request:
+5. **Validate until clean** — this is the same check the registry runs on every release:
 
    ```sh
-   python3 scripts/validate.py plugins/<name> --smoke --run-tests --package
+   python3 scripts/validate.py ../<name> --standalone --smoke --run-tests --package
    ```
 
    Fix every `error:`. Fix `warning:` lines when you can (a screenshot: `python3 scripts/make-preview.py` for themes
    and screens). Answer every `review:` line in the pull request.
 
-6. **Commit and open a pull request** (only when the user asks): commit only `plugins/<name>/` and the CODEOWNERS
-   line; never `registry.json`, `packages/` or `llms-full.txt` (built after merge). Fill in
-   `.github/PULL_REQUEST_TEMPLATE.md`, and say an AI agent helped.
+6. **Commit, release and list it** (only when the user asks; each step needs their GitHub account):
+   - Commit the plugin in its own repository (`../<name>/`). Push it to a **public** GitHub repository, and
+     publish a release tagged `v` + plugin.json's `version` (`gh release create v1.0.0`).
+   - Then a pull request here that adds one line, `"<owner>/<repo>"` exactly as GitHub writes it, to
+     `plugins.json` in A–Z order (`python3 scripts/sources.py --sort`). Commit nothing else in this checkout:
+     never `registry.json`, `packages/`, `llms-full.txt` or `plugins/` (built or fetched by CI). Fill in
+     `.github/PULL_REQUEST_TEMPLATE.md`, and say an AI agent helped.
 
 ## Rules
 
@@ -68,12 +75,16 @@ This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …).
   use `p.fetch` (never `fetch`, `http`, `requests`, sockets).
 - **No secrets in files.** API keys and webhook addresses are settings with `"format": "password"`, entered by each
   club. The validator refuses anything that looks like a key.
-- **No dependencies to install.** Node and Python standard library plus the SDK file; Go with the repo SDK
-  (`replace … => ../../sdk/go`). Never commit `node_modules/`, `bin/` or compiled files.
+- **No dependencies to install.** Node and Python standard library plus the SDK file; Go with the SDK module
+  (`go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main`; commit `go.mod` and `go.sum`). Never commit
+  `node_modules/`, `bin/` or compiled files.
 - **stdout is the protocol.** Log with `p.log(level, message)`; `console.log`/`print` are redirected by the SDKs.
 - **Content plugins run no code**: a theme or scene pack holds only plugin.json, skins (`.json`/`.frpskin`),
-  screens (`.frpview`), pictures, README, CHANGELOG — no scripts, HTML or SVG.
-- **Updating a plugin**: raise `version` (semver) and add a CHANGELOG section. Never change an `id`.
+  screens (`.frpview`), pictures, README, CHANGELOG, LICENSE — no scripts, HTML or SVG.
+- **Updating a plugin**: raise `version` (semver), add a CHANGELOG section, and publish a release tagged
+  `v<version>`: the registry takes it within about two hours, no pull request here. A version that asks for more
+  permissions, API scopes or websites waits for a maintainer (`"approved"` in `plugins.json`). Never change an
+  `id`.
 - **AI tools**: `description` says what it returns, what to pass and when to use it; `readOnly: true` + `scope:
   "read"` for tools that only read; `consent: true` for anything public or hard to undo.
 
@@ -92,10 +103,11 @@ permissions or enable developer mode yourself — ask the user. Details: [docs/t
 | [docs/plugin.schema.json](docs/plugin.schema.json) | the manifest's JSON Schema |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | the JSON-RPC protocol |
 | `templates/<type>/` | a valid starting point per type |
-| `plugins/` | real plugins: `lap-ticker` (panel), `race-log` (Python automation), `race-stats` (AI tools), `carbon-theme`, `finals-screens` |
+| `plugins.json` | the listed plugins, one GitHub repository each. Real ones to learn from: `bob9/fpv-race-pits-plugin-lap-ticker` (panel), `-race-log` (Python automation), `-race-stats` (AI tools), `-carbon-theme`, `-finals-screens` |
+| `plugins/` | not committed: `python3 scripts/sources.py` fetches every listed plugin's latest release here (`--only <owner>/<repo>` for one) |
 | `sdk/js`, `sdk/python`, `sdk/go` | the SDKs (copy, don't edit, in a plugin) |
-| `scripts/` | `new-plugin.py`, `devhost.py`, `validate.py`, `make-preview.py` (and CI's build, sign and docs tools) |
+| `scripts/` | `new-plugin.py`, `devhost.py`, `validate.py`, `make-preview.py`, `sources.py` (and CI's build, sign and docs tools) |
 
-Working on the registry itself (tools, workflows, schema)? Run `make check` before committing:
-validation with tests and smoke runs, `python3 -m unittest discover -s scripts -p "test_*.py"`, the Go SDK's tests,
+Working on the registry itself (tools, workflows, schema)? Run `python3 scripts/sources.py`, then `make check`
+before committing: validation with tests and smoke runs, `python3 -m unittest discover -s scripts -p "test_*.py"`, the Go SDK's tests,
 and `python3 scripts/build-docs.py --check`.

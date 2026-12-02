@@ -2,7 +2,7 @@
 
 Counts laps and heat wins per pilot as racing happens, saves the tally in the plugin's own data folder (the "files"
 permission) so a restart doesn't lose it, and announces milestones (the "notifications" permission).
-Try it without the app:  python3 scripts/devhost.py templates/automation --race --action tally
+Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action tally
 """
 
 import json

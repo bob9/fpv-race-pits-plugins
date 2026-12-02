@@ -2,13 +2,13 @@
 
 A scene pack brings stream and big-screen **screens** — layouts of live widgets made in the app's screen designer —
 and, optionally, URL **scene sources** with profiles that say which scene to show when. A pack of screens is
-**content only**: no code, no permissions. Example: [`plugins/finals-screens`](../../plugins/finals-screens);
+**content only**: no code, no permissions. Example: [`bob9/fpv-race-pits-plugin-finals-screens`](https://github.com/bob9/fpv-race-pits-plugin-finals-screens);
 template: [`templates/scene`](../../templates/scene).
 
 ## The folder
 
 ```
-plugins/<name>/
+your-plugin/
   plugin.json               "type": "scene", "contents": {"views": ["views/<screen>.frpview", …]}
   views/<screen>.frpview    one file per screen (up to 24)
   screenshots/<screen>.png  required: at least one
@@ -113,10 +113,10 @@ loading the pack in developer mode is the real test.
 
 ## Pictures
 
-At least one screenshot. Wireframes from the layout:
+At least one screenshot. Wireframes from the layout (in your plugin's folder):
 
 ```sh
-python3 scripts/make-preview.py plugins/finals-pack/views/race.frpview -o plugins/finals-pack/screenshots/race.png
+python3 ../fpv-race-pits-plugins/scripts/make-preview.py views/race.frpview -o screenshots/race.png
 ```
 
 A real screenshot from the designer's preview is much better.
@@ -130,7 +130,7 @@ content only. See [scenes, screens and themes](../concepts/scenes-and-themes.md)
 ## Check and try
 
 ```sh
-python3 scripts/validate.py plugins/finals-pack
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone
 ```
 
 Then **Settings → Plugins → Developer mode → Load a folder**, turn it on, and open **Broadcast → Custom views**.

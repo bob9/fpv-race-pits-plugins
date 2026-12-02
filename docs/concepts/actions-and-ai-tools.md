@@ -53,10 +53,10 @@ its tools. `contributes.tools` turns actions into tools:
 | `destructive` | it deletes or overwrites something |
 | `consent` | the agent must ask the race director first (and pass `userConfirmed: true`). Use it for anything that posts publicly, changes results or affects a live race. |
 
-Tools appear while the plugin runs and vanish when it's off. Test them without the app:
+Tools appear while the plugin runs and vanish when it's off. Test them without the app, in your plugin's folder:
 
 ```sh
-python3 scripts/devhost.py plugins/race-stats --race --tool fastest_laps='{"limit": 3}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool fastest_laps='{"limit": 3}'
 ```
 
 ## Good tools

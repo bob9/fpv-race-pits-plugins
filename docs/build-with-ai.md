@@ -6,15 +6,17 @@ plugin on the race computer. Pick the route that fits what you have.
 
 | You have | Route |
 | --- | --- |
-| a coding agent that can run commands (Claude Code, Codex, Gemini CLI, Cursor, Copilot …) | [A. In this repository](#a-a-coding-agent-in-this-repository) — the full loop, up to a pull request |
+| a coding agent that can run commands (Claude Code, Codex, Gemini CLI, Cursor, Copilot …) | [A. In this repository](#a-a-coding-agent-in-this-repository) — the full loop, up to a release and the pull request |
 | an agent connected to fpv-race-pits over MCP (Claude Desktop, ChatGPT, Gemini …) | [B. Through the app](#b-an-agent-connected-to-fpv-race-pits) — build and test it live on the race laptop |
 | a chat window only | [C. Chat](#c-a-chat-window) — it writes the files, you run the checks |
 
 ## A. A coding agent in this repository
 
-Clone your fork, start the agent in it, and ask. It reads `AGENTS.md` (Claude Code reads it through `CLAUDE.md`),
-which walks it through: pick the type → `scripts/new-plugin.py` → write it → `scripts/devhost.py` →
-`scripts/validate.py --smoke --run-tests --package` until clean → commit → pull request.
+Clone this repository, start the agent in it, and ask. It reads `AGENTS.md` (Claude Code reads it through
+`CLAUDE.md`), which walks it through: pick the type → `scripts/new-plugin.py` (the plugin's own repository, next to
+this one) → write it → `scripts/devhost.py` → `scripts/validate.py --standalone --smoke --run-tests --package` until
+clean → commit in the plugin's repository → when you say so, a release and the pull request that adds it to
+`plugins.json`.
 
 **A prompt that works** (Claude, ChatGPT/Codex, Gemini alike):
 
@@ -28,8 +30,8 @@ Read AGENTS.md, then make an fpv-race-pits plugin:
 
 Use the integration template. The Discord webhook address is a secret setting. Only reach discord.com and
 discordapp.com. Put the message-building in lib.mjs with node:test tests. Run devhost.py with --race and
-validate.py with --smoke --run-tests --package until there are no errors, show me the preview, then commit on a
-new branch. Don't push.
+validate.py with --smoke --run-tests --package until there are no errors, show me the preview, then commit in the
+plugin's own repository. Don't push.
 ```
 
 More one-liners that make good plugins:
@@ -67,8 +69,8 @@ run_plugin_action and tell me what it did. Ask before you change any settings.
 ```
 
 The agent can't install plugins from the internet by itself, grant permissions or turn developer mode on: those
-stay with the race director. To publish what it made, copy the folder from `plugin-dev/` into `plugins/<name>/`
-here and follow route A (or [publishing](publishing.md)).
+stay with the race director. To publish what it made, copy the folder from `plugin-dev/` into its own repository
+and follow route A (or [publishing](publishing.md)).
 
 ## C. A chat window
 
@@ -85,8 +87,10 @@ table, CHANGELOG.md, tests) as separate code blocks with their paths, and tell m
 them. Follow docs/reference/manifest.md exactly; ask for the fewest permissions.
 ```
 
-3. Save the files, copy the SDK (`sdk/js/fpvracepits.mjs` or `sdk/python/fpvracepits.py`) next to them, and run
-   `python3 scripts/validate.py plugins/<name> --smoke --run-tests`. Paste any errors back to the model.
+3. Save the files in a folder next to your clone of this repository, copy the SDK (`sdk/js/fpvracepits.mjs` or
+   `sdk/python/fpvracepits.py`) next to them, and run, in that folder,
+   `python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests`. Paste any errors back
+   to the model. Then [publish it](publishing.md).
 
 ## Tips that make agents better at this
 

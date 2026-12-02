@@ -68,6 +68,6 @@ The full message list is in [PROTOCOL.md](../PROTOCOL.md).
 ## Updates
 
 The app reads the registry when it starts, every 6 hours, and when **Browse plugins** opens. A newer version of an
-installed plugin shows **Update**. Signed plugins (everything merged here, once the registry's key is set up)
+installed plugin shows **Update**. Signed plugins (everything listed here, once the registry's key is set up)
 update by themselves — never while a heat is staged or racing (they wait for the race to end), never when the new
 version asks for more than the club allowed, and not at all if the club turned automatic updates off for it.

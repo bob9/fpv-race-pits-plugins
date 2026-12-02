@@ -7,8 +7,8 @@
 #     with:
 #       path: .                        # the folder with plugin.json
 #
-# When it's ready for the registry, copy the folder to plugins/<name>/ in a fork of
-# github.com/bob9/fpv-race-pits-plugins and open a pull request (docs/publishing.md).
+# When it's ready, publish a release (tag v<version>) and open a pull request that adds your repository to
+# plugins.json in github.com/bob9/fpv-race-pits-plugins (docs/publishing.md).
 name: fpv-race-pits plugin check
 description: Checks an fpv-race-pits plugin the way the plugin registry does — plugin.json, files, security notes, its tests and a run in a stand-in app.
 branding:

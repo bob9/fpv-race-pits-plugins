@@ -13,8 +13,8 @@ Open **Settings → Plugins** to see them. Each one says where it came from:
 
 - **Built into fpv-race-pits** — part of fpv-race-pits and on from the start, like **AUFPV platform**. You can turn it off, but not remove it.
 - **Checked by fpv-race-pits** — plugins that come with fpv-race-pits (marked **Included**), or from the catalogue
-  with a valid fpv-race-pits signature: reviewed before they were published, and the download is exactly what was
-  reviewed.
+  with a valid fpv-race-pits signature: reviewed before they were first listed, every update checked, and the
+  download built by the registry from the plugin's public source.
 - **Not checked** — installed from a file, a link or GitHub. Only install these from people you trust.
 - **Your development copy** — a plugin someone is building on this computer.
 

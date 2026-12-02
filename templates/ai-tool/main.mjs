@@ -3,7 +3,7 @@
 // contributes.tools turns the action "last-heat" into the MCP tool "ai-tool-template__last_heat_summary": any AI
 // agent connected to fpv-race-pits (Claude, ChatGPT, Gemini …) can call it. readOnly tools need only the "read"
 // scope and never change anything.
-// Try it without the app:  python3 scripts/devhost.py templates/ai-tool --race --tool last_heat_summary
+// Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool last_heat_summary
 import { Plugin } from "./fpvracepits.mjs";
 import { HeatLog } from "./lib.mjs";
 

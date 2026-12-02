@@ -686,14 +686,38 @@ def whats_new(folder: str) -> Optional[str]:
     return body[:1000] or None
 
 
+def sources() -> Dict[str, Dict[str, Any]]:
+    """plugins/.sources.json (written by sources.py): folder name → {repo, path, tag, commit, id, version}."""
+    path = os.path.join(ROOT, "plugins", ".sources.json")
+    return load_json(path).get("sources", {}) if os.path.isfile(path) else {}
+
+
+def source_of(folder: str) -> Optional[Dict[str, Any]]:
+    """Where a fetched plugin folder came from (its own repository), or None for a folder made here."""
+    if os.path.dirname(os.path.abspath(folder)) != os.path.join(ROOT, "plugins"):
+        return None
+    return sources().get(os.path.basename(folder))
+
+
 def listing(folder: str, mf: Dict[str, Any], raw: str = RAW, repo_url: str = REPO_URL) -> Dict[str, Any]:
-    """Everything Browse plugins needs about a plugin, before its package is known (search fields included)."""
+    """Everything Browse plugins needs about a plugin, before its package is known (search fields included).
+    A plugin from its own repository links there, at the commit its package is built from."""
     folder_rel = rel(folder)
+    src = source_of(folder)
+    if src:
+        sub = (src.get("path") or "").strip("/")
+        raw = f"https://raw.githubusercontent.com/{src['repo']}/{src['commit']}/" + (sub + "/" if sub else "")
+        tree = f"https://github.com/{src['repo']}/tree/{src['tag']}" + ("/" + sub if sub else "")
+        blob = f"https://github.com/{src['repo']}/blob/{src['tag']}" + ("/" + sub if sub else "")
+    else:
+        raw = raw + folder_rel + "/"
+        tree = f"{repo_url}/tree/main/{folder_rel}"
+        blob = f"{repo_url}/blob/main/{folder_rel}"
 
     def url(p: Optional[str]) -> Optional[str]:
         if not p:
             return None
-        return p if str(p).startswith("https://") else raw + folder_rel + "/" + p
+        return p if str(p).startswith("https://") else raw + p
 
     t = mf.get("type")
     min_app = mf.get("minAppVersion") or mf.get("minHostVersion")
@@ -718,8 +742,10 @@ def listing(folder: str, mf: Dict[str, Any], raw: str = RAW, repo_url: str = REP
         "icon": url(mf.get("icon")),
         "screenshots": [url(s) for s in mf.get("screenshots") or []],
         "homepage": mf.get("homepage") or None,
-        "sourceUrl": mf.get("sourceUrl") or f"{repo_url}/tree/main/{folder_rel}",
-        "readmeUrl": f"{repo_url}/blob/main/{folder_rel}/README.md",
+        "sourceUrl": tree if src else (mf.get("sourceUrl") or tree),
+        "readmeUrl": f"{blob}/README.md",
+        "repo": src["repo"] if src else None,
+        "commit": src["commit"] if src else None,
         "minAppVersion": min_app,
         "minHostVersion": min_app,
         "protocol": mf.get("protocol"),

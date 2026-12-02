@@ -1,4 +1,5 @@
-# Checks every pull request the way a maintainer would, and the whole registry on main.
+# Checks every pull request the way a maintainer would, and the whole registry on main. A pull request that adds a
+# repository to plugins.json gets that plugin's latest release fetched and checked (scripts/sources.py).
 #
 # It runs the pull request's own code with a read-only token and no secrets (GitHub's rule for pull requests from
 # forks), so it can't publish or sign anything. The listing preview it makes is posted as a comment by
@@ -39,19 +40,27 @@ jobs:
           go-version-file: sdk/go/go.mod
           cache: false
 
-      - name: Check the plugins (schema, rules, files, security notes, tests, a run in the stand-in app, the package)
+      - name: Fetch the plugins from their repositories (a pull request — only what it adds or changes in plugins.json)
         env:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            python3 scripts/sources.py --changed "origin/$BASE_REF" --strict
+          else
+            python3 scripts/sources.py
+          fi
+
+      - name: Check them (schema, rules, files, security notes, tests, a run in the stand-in app, the package)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           mkdir -p out
           if [ "$EVENT" = "pull_request" ]; then
-            # Only what the pull request changes (everything, when it changes the rules or the tools).
-            python3 scripts/validate.py --changed --base "origin/$BASE_REF" --run-tests --smoke --package \
-              --json out/report.json --markdown out/preview.md \
-              --raw-base "https://raw.githubusercontent.com/$HEAD_REPO/$HEAD_SHA"
+            python3 scripts/validate.py --base "origin/$BASE_REF" --run-tests --smoke --package \
+              --json out/report.json --markdown out/preview.md
           else
             python3 scripts/validate.py --run-tests --smoke --package --all-platforms --json out/report.json
           fi
@@ -101,6 +110,3 @@ jobs:
           python3 scripts/devhost.py sdk/go/examples/lap-logger --check
       - name: Docs (links, llms-full.txt)
         run: python3 scripts/build-docs.py --check
-      - name: registry.json matches plugins/ (main only)
-        if: github.event_name != 'pull_request'
-        run: python3 scripts/build-registry.py --check || echo "::notice::publish.yml rebuilds it"

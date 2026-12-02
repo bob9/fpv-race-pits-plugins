@@ -2,12 +2,12 @@
 
 A theme gives every screen a new look — the operator app, the stream overlays, the big screen, pilot phones and the
 club website — from one set of design tokens. It's **content only**: no code, no permissions. Example:
-[`plugins/carbon-theme`](../../plugins/carbon-theme); template: [`templates/theme`](../../templates/theme).
+[`bob9/fpv-race-pits-plugin-carbon-theme`](https://github.com/bob9/fpv-race-pits-plugin-carbon-theme); template: [`templates/theme`](../../templates/theme).
 
 ## The folder
 
 ```
-plugins/<name>/
+your-plugin/
   plugin.json             "type": "theme", "contents": {"skins": ["skins/<skin>.json"]}
   skins/<skin>.json       a skin document — or skins/<skin>.frpskin, exported from the app
   screenshots/preview.png required: what Browse plugins shows
@@ -38,7 +38,7 @@ plugin is turned on; the club presses **Try it**, then **Apply**.
 1. **In the app** (easiest for pictures and fonts): **Settings → Skins → More → Duplicate & edit**, design it, then
    **More → Export (.frpskin)…** (untick stream screens unless you mean to ship them). Put the `.frpskin` in
    `skins/` and list it. The validator unpacks it and checks everything inside.
-2. **By hand**: a `.json` skin document, below. Readable in a pull request, which reviewers like.
+2. **By hand**: a `.json` skin document, below. Readable on GitHub, which reviewers like.
 
 ## The skin document
 
@@ -132,10 +132,10 @@ In a `.frpskin` they're files in `assets/`. Mind the licence of any font you shi
 
 ## The picture
 
-`screenshots/preview.png` is required. Draw one from the skin:
+`screenshots/preview.png` is required. Draw one from the skin (in your plugin's folder):
 
 ```sh
-python3 scripts/make-preview.py plugins/sunset/skins/sunset.json -o plugins/sunset/screenshots/preview.png
+python3 ../fpv-race-pits-plugins/scripts/make-preview.py skins/sunset.json -o screenshots/preview.png
 ```
 
 or, better, take a screenshot in the app after **Try it** (16:9, 1 MB or less). More screenshots — the stream, a
@@ -144,7 +144,7 @@ phone — help people choose.
 ## Check and try
 
 ```sh
-python3 scripts/validate.py plugins/sunset
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone
 ```
 
 Then **Settings → Plugins → Developer mode → Load a folder**, turn it on, and **Settings → Skins → Try it**.

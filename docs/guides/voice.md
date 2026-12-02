@@ -67,8 +67,10 @@ def synthesize(params):
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-python3 scripts/devhost.py plugins/cloud-voice --speak "Pilots, arm your quads" --settings '{"apiKey": "…"}' --allow-network
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --speak "Pilots, arm your quads" --settings '{"apiKey": "…"}' --allow-network
 ```
 
 prints the voices and the format, sample rate, length and size of what it made. In the app, load the folder in

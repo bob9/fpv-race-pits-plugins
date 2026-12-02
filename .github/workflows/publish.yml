@@ -1,7 +1,18 @@
-# Publishes the registry when a pull request is merged: builds every package (Go plugins for every platform),
-# signs them with the fpv-race-pits plugin key, writes registry.json, the README table and llms-full.txt, and
-# commits them to main. fpv-race-pits reads registry.json from main, so the plugin shows up in the app's Browse
-# plugins within minutes (the app re-reads the catalogue every few hours, and when Browse opens).
+# Publishes the registry when plugins.json (or the rules) change on main, and every two hours for new releases:
+# fetches each listed repository's latest release (scripts/sources.py), checks it, builds every package from that
+# source (Go plugins for every platform), signs them with the fpv-race-pits plugin key, writes registry.json, the
+# README table and llms-full.txt, and commits them to main. fpv-race-pits reads registry.json from main.
+#
+# A release that fails the checks, can't be fetched, or asks for more permissions or websites than the listed
+# version (until plugins.json approves it) isn't published: clubs keep the listed version, and the
+# "Plugin releases waiting" issue says why.
+#
+# Two jobs, because releases after a plugin's first are published without a person reading them:
+#   run      runs the plugins' own code (their tests and a heat in the stand-in app) with a read-only token and no
+#            secrets, and hands on only its results.
+#   publish  holds the write token and the signing key, and never runs plugin code: it fetches the same releases
+#            itself, checks them without running them, builds the packages (Go: CGO off, the local toolchain) and
+#            publishes a release only if "run" passed that exact commit.
 #
 # Secrets (Settings → Secrets and variables → Actions; docs/maintainers.md):
 #   PLUGIN_SIGNING_KEY       the minisign secret key file's contents. Missing: packages are published unsigned.
@@ -10,10 +21,12 @@
 name: Publish
 
 on:
+  schedule:
+    - cron: "17 */2 * * *"
   push:
     branches: [main]
     paths:
-      - "plugins/**"
+      - "plugins.json"
       - "categories.json"
       - "removed.json"
       - "scripts/**"
@@ -23,17 +36,59 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish
   cancel-in-progress: false
 
 jobs:
+  run:
+    name: Run the plugins (no secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sdk/go/go.mod
+          cache: false
+
+      - name: Fetch every listed plugin's latest release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/sources.py
+
+      - name: Their tests, a heat in the stand-in app, the packages (one that fails keeps its listed version)
+        run: |
+          mkdir -p out
+          python3 scripts/validate.py --quiet --run-tests --smoke --package --all-platforms --json out/ran.json || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ran
+          path: out/ran.json
+          retention-days: 7
+
   publish:
+    name: Build, sign and publish
+    needs: run
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: registry
+    permissions:
+      contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,11 +104,21 @@ jobs:
           go-version-file: sdk/go/go.mod
           cache: false
 
-      - name: Check every plugin
-        run: python3 scripts/validate.py --quiet
+      - uses: actions/download-artifact@v4
+        with:
+          name: ran
+          path: out
+
+      - name: Fetch the same releases (plugin code is read here, never run)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/sources.py
+
+      - name: Check them without running them
+        run: python3 scripts/validate.py --quiet --package --all-platforms --json out/report.json || true
 
       - name: Build the packages and registry.json
-        run: python3 scripts/build-registry.py
+        run: python3 scripts/build-registry.py --report out/report.json --ran out/ran.json --held out/held.md
 
       - name: Sign the packages
         env:
@@ -67,7 +132,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq minisign
           python3 scripts/sign-packages.py
-          python3 scripts/build-registry.py --quiet
+          python3 scripts/build-registry.py --quiet --report out/report.json --ran out/ran.json --held out/held.md
 
       - name: Docs for AI agents (llms-full.txt)
         run: python3 scripts/build-docs.py
@@ -85,3 +150,18 @@ jobs:
           done
           echo "::error::couldn't push to main: allow the Actions bot to push, or set REGISTRY_PUSH_TOKEN (docs/maintainers.md)"
           exit 1
+
+      - name: Tell the maintainers about releases that are waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Plugin releases waiting"
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -s out/held.md ]; then
+            body="$(cat out/held.md)
+
+          This issue updates itself every two hours, and closes when nothing is waiting."
+            if [ -n "$num" ]; then gh issue edit "$num" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "Nothing is waiting any more."
+          fi

@@ -258,6 +258,12 @@ def check_rules(r: Report, mf: Dict[str, Any]) -> None:
         r.err("adopt is only for the fpv-race-pits team's own plugins (taking over a built-in's data)")
 
 
+def _own_repo(folder: str) -> bool:
+    """A plugin from its own repository (fetched into plugins/, or checked where it lives) rather than one of this
+    repository's templates and examples."""
+    return L.source_of(folder) is not None or not os.path.abspath(folder).startswith(L.ROOT + os.sep)
+
+
 def _local(p: str) -> bool:
     p = str(p).replace("\\", "/")
     return bool(p) and not p.startswith("/") and ".." not in p.split("/") and ":" not in p
@@ -294,8 +300,11 @@ def check_registry_rules(r: Report, mf: Dict[str, Any], is_template: bool, all_i
     lic = mf.get("license")
     if not lic:
         r.err("license is required: an SPDX id such as MIT or Apache-2.0")
-    elif lic != "MIT" and not any(os.path.isfile(os.path.join(r.folder, f)) for f in ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE", "LICENCE.md")):
-        r.err(f"license is {lic}: add its text as LICENSE in the plugin folder (MIT plugins are covered by the repository's LICENSE)")
+    elif not any(os.path.isfile(os.path.join(r.folder, f)) for f in ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE", "LICENCE.md")):
+        if _own_repo(r.folder):
+            r.err(f"license is {lic}: add its text as LICENSE next to plugin.json (scripts/new-plugin.py makes one for MIT)")
+        elif lic != "MIT":  # this repository's own templates and examples are covered by its LICENSE
+            r.err(f"license is {lic}: add its text as LICENSE in the plugin folder")
     cats = {c["id"] for c in L.categories()}
     for c in mf.get("categories") or []:
         if c not in cats:
@@ -525,7 +534,12 @@ def check_entry(r: Report, mf: Dict[str, Any]) -> None:
         r.warn("add \"windows\": {\"command\": \"python\", …} to entry.run: Windows has python, not python3")
     if go:
         gomod = L.read_text(os.path.join(r.folder, "go.mod"))
-        if "fpv-race-pits-plugins/sdk/go" in gomod and "replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go" not in gomod.replace("\t", " "):
+        local = re.search(r"^\s*(?:replace\s+)?\S+(?:\s+\S+)?\s+=>\s+(\.{1,2}/|/)\S*", gomod, re.M)
+        if _own_repo(r.folder):
+            if local:
+                r.err(f"go.mod: `{local.group(0).strip()}` only works on your computer: depend on the published SDK "
+                      "(go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main) and commit go.mod and go.sum")
+        elif "fpv-race-pits-plugins/sdk/go" in gomod and "replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go" not in gomod.replace("\t", " "):
             r.warn("go.mod: add `replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go` so it builds with this repository's SDK")
 
 
@@ -887,6 +901,8 @@ def check_against_base(base: str, reports: Dict[str, Report], changed: List[str]
         r = reports.get(folder_rel)
         if not r or not r.mf or not at_base.strip():
             continue  # a new plugin
+        if L.source_of(here):
+            continue  # from its own repository: check_against_registry compares it with the listed version
         try:
             old = json.loads(at_base)
         except Exception:
@@ -905,6 +921,41 @@ def check_against_base(base: str, reports: Dict[str, Report], changed: List[str]
     if generated:
         general.append("warning: registry.json and packages/ are built after merge — leave them out of your pull request (" + ", ".join(generated[:3]) + ")")
     return general
+
+
+def listed_entries() -> Dict[str, Dict[str, Any]]:
+    """The plugins registry.json lists now, by id."""
+    path = os.path.join(L.ROOT, "registry.json")
+    try:
+        return {e["id"]: e for e in L.load_json(path).get("plugins", [])}
+    except Exception:
+        return {}
+
+
+def check_against_registry(reports: List[Report]) -> None:
+    """A release fetched from a plugin's own repository, against what the registry lists now."""
+    listed = listed_entries()
+    for r in reports:
+        src = L.source_of(r.folder)
+        if not src or not r.mf:
+            continue
+        old = listed.get(r.mf.get("id"))
+        if not old:
+            continue  # a new plugin
+        if old.get("repo") and old["repo"].lower() != src["repo"].lower():
+            r.err(f"the id {r.mf['id']} belongs to {old['repo']}: pick your own id")
+            continue
+        ver = str(r.mf.get("version"))
+        if L.semver_gt(str(old.get("version")), ver):
+            r.err(f"version {ver} is older than the listed {old.get('version')}")
+        elif ver == old.get("version") and old.get("commit") and src.get("commit") not in (old["commit"], "local"):
+            r.err(f"release {src['tag']} changed after it was listed: publish the change as a new version")
+        new_perms = set(r.mf.get("permissions") or []) - set(old.get("permissions") or [])
+        new_scopes = set(r.mf.get("apiScopes") or []) - set(old.get("apiScopes") or [])
+        new_hosts = set(r.mf.get("networkHosts") or []) - set(old.get("networkHosts") or [])
+        if new_perms or new_scopes or new_hosts:
+            r.note("this version asks for more, so a maintainer approves it before clubs get it, and clubs approve it again: "
+                   + ", ".join(sorted(new_perms) + [f"api:{x}" for x in sorted(new_scopes)] + [f"website {h}" for h in sorted(new_hosts)]))
 
 
 # ---- tests, smoke run, package --------------------------------------------------------------------------------------
@@ -1034,11 +1085,11 @@ def markdown(reports: List[Report], general: List[str], raw_base: Optional[str])
             if lst.get("adds"):
                 out.append("")
                 out.append("**Adds:** " + _md("; ".join(a["text"] for a in lst["adds"])))
-            shots = mf.get("screenshots") or []
-            if shots and raw_base:
+            shots = (r.listing or {}).get("screenshots") or mf.get("screenshots") or []
+            if shots and (raw_base or str(shots[0]).startswith("https://")):
                 out.append("")
                 for s in shots[:3]:
-                    url = s if s.startswith("https://") else f"{raw_base.rstrip('/')}/{r.rel}/{s}"
+                    url = s if s.startswith("https://") else f"{(raw_base or '').rstrip('/')}/{r.rel}/{s}"
                     out.append(f'<img src="{_md(url)}" width="320" alt="screenshot">')
         if r.errors:
             out += ["", "**Must fix**"] + [f"- {_md(e.splitlines()[0])}" for e in r.errors]
@@ -1078,7 +1129,7 @@ def validate_folder(folder: str, all_ids: Dict[str, List[str]], args: argparse.N
     check_entry(r, mf)
     check_files(r, mf, is_template)
     check_contents(r, mf)
-    if not is_template and not standalone:
+    if not is_template and not standalone and not L.source_of(folder):
         owners = L.codeowners()
         if os.path.basename(folder) not in owners:
             r.err(f"add a line for /{r.rel}/ to .github/CODEOWNERS with your GitHub name, so you review changes to it "
@@ -1139,6 +1190,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         folders = every
     reports = [validate_folder(f, all_ids, args) for f in folders]
+    check_against_registry(reports)
     general = check_against_base(args.base, {r.rel: r for r in reports}, changed) if args.base else []
 
     failed = 0

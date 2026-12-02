@@ -7,3 +7,6 @@ out/
 .build-*/
 plugins/*/bin/
 templates/*/bin/
+
+# Fetched by scripts/sources.py from each plugin's own repository (plugins.json): never committed.
+/plugins/

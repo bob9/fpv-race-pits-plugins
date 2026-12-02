@@ -21,9 +21,11 @@ setting with `"format": "password"`.
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-cd templates/voice && python3 -m unittest discover -s tests && cd -
-python3 scripts/devhost.py templates/voice --speak "Pilots, arm your quads"
+python3 -m unittest discover -s tests
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --speak "Pilots, arm your quads"
 ```
 
 ## Changes

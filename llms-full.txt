@@ -10,8 +10,9 @@ FILE: AGENTS.md
 
 # AGENTS.md — building fpv-race-pits plugins
 
-You are in the public plugin registry for fpv-race-pits, an FPV drone race-day app. A **plugin** is a folder in
-`plugins/<name>/` with a `plugin.json`; merged plugins appear in every app's **Settings → Plugins → Browse plugins**.
+You are in the public plugin registry for fpv-race-pits, an FPV drone race-day app. A **plugin** is its own public
+GitHub repository with a `plugin.json` at the top. This repository holds the tools, templates, SDKs and docs, and the
+list of plugins (`plugins.json`); listed plugins appear in every app's **Settings → Plugins → Browse plugins**.
 This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …). Follow it step by step.
 
 ## The loop
@@ -39,7 +40,9 @@ This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …).
 
    - The id is lowercase reverse-DNS of something the user owns: `com.<club>.<thing>` or
      `io.github.<github-login>.<thing>`. Never `dev.fpvracepits.*`, `com.fpvracepits.*` or `au.org.aufpv.*`.
-   - It makes `plugins/<last part of the id>/`, copies the SDK, and adds a `.github/CODEOWNERS` line.
+   - It makes `../<last part of the id>/`, next to this checkout, as the plugin's own git repository: the template,
+     the SDK, a `LICENSE` and `.github/workflows/check.yml` (the registry's check). `--folder` puts it elsewhere;
+     `--no-git` skips `git init`. The commands below run from this checkout.
 
 3. **Write it.** Read the template's files first, then the guide for the type (`docs/guides/<type>.md`).
    - Keep logic in pure functions (`lib.mjs`, a `.py` module) and test them (`test/*.test.mjs` with `node:test`,
@@ -52,25 +55,29 @@ This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …).
 4. **Run it without the app:**
 
    ```sh
-   python3 scripts/devhost.py plugins/<name> --race                     # a simulated heat
-   python3 scripts/devhost.py plugins/<name> --action <action>          # press a button
-   python3 scripts/devhost.py plugins/<name> --tool <tool>='{"k": 1}'   # call an AI tool
+   python3 scripts/devhost.py ../<name> --race                     # a simulated heat
+   python3 scripts/devhost.py ../<name> --action <action>          # press a button
+   python3 scripts/devhost.py ../<name> --tool <tool>='{"k": 1}'   # call an AI tool
    ```
 
    Read every `✗` line: refused calls, stdout pollution, crashes.
 
-5. **Validate until clean** — this is the same check CI runs on the pull request:
+5. **Validate until clean** — this is the same check the registry runs on every release:
 
    ```sh
-   python3 scripts/validate.py plugins/<name> --smoke --run-tests --package
+   python3 scripts/validate.py ../<name> --standalone --smoke --run-tests --package
    ```
 
    Fix every `error:`. Fix `warning:` lines when you can (a screenshot: `python3 scripts/make-preview.py` for themes
    and screens). Answer every `review:` line in the pull request.
 
-6. **Commit and open a pull request** (only when the user asks): commit only `plugins/<name>/` and the CODEOWNERS
-   line; never `registry.json`, `packages/` or `llms-full.txt` (built after merge). Fill in
-   `.github/PULL_REQUEST_TEMPLATE.md`, and say an AI agent helped.
+6. **Commit, release and list it** (only when the user asks; each step needs their GitHub account):
+   - Commit the plugin in its own repository (`../<name>/`). Push it to a **public** GitHub repository, and
+     publish a release tagged `v` + plugin.json's `version` (`gh release create v1.0.0`).
+   - Then a pull request here that adds one line, `"<owner>/<repo>"` exactly as GitHub writes it, to
+     `plugins.json` in A–Z order (`python3 scripts/sources.py --sort`). Commit nothing else in this checkout:
+     never `registry.json`, `packages/`, `llms-full.txt` or `plugins/` (built or fetched by CI). Fill in
+     `.github/PULL_REQUEST_TEMPLATE.md`, and say an AI agent helped.
 
 ## Rules
 
@@ -78,12 +85,16 @@ This file is for AI agents (Claude, ChatGPT/Codex, Gemini, Copilot, Cursor …).
   use `p.fetch` (never `fetch`, `http`, `requests`, sockets).
 - **No secrets in files.** API keys and webhook addresses are settings with `"format": "password"`, entered by each
   club. The validator refuses anything that looks like a key.
-- **No dependencies to install.** Node and Python standard library plus the SDK file; Go with the repo SDK
-  (`replace … => ../../sdk/go`). Never commit `node_modules/`, `bin/` or compiled files.
+- **No dependencies to install.** Node and Python standard library plus the SDK file; Go with the SDK module
+  (`go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main`; commit `go.mod` and `go.sum`). Never commit
+  `node_modules/`, `bin/` or compiled files.
 - **stdout is the protocol.** Log with `p.log(level, message)`; `console.log`/`print` are redirected by the SDKs.
 - **Content plugins run no code**: a theme or scene pack holds only plugin.json, skins (`.json`/`.frpskin`),
-  screens (`.frpview`), pictures, README, CHANGELOG — no scripts, HTML or SVG.
-- **Updating a plugin**: raise `version` (semver) and add a CHANGELOG section. Never change an `id`.
+  screens (`.frpview`), pictures, README, CHANGELOG, LICENSE — no scripts, HTML or SVG.
+- **Updating a plugin**: raise `version` (semver), add a CHANGELOG section, and publish a release tagged
+  `v<version>`: the registry takes it within about two hours, no pull request here. A version that asks for more
+  permissions, API scopes or websites waits for a maintainer (`"approved"` in `plugins.json`). Never change an
+  `id`.
 - **AI tools**: `description` says what it returns, what to pass and when to use it; `readOnly: true` + `scope:
   "read"` for tools that only read; `consent: true` for anything public or hard to undo.
 
@@ -102,12 +113,13 @@ permissions or enable developer mode yourself — ask the user. Details: [docs/t
 | [docs/plugin.schema.json](docs/plugin.schema.json) | the manifest's JSON Schema |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | the JSON-RPC protocol |
 | `templates/<type>/` | a valid starting point per type |
-| `plugins/` | real plugins: `lap-ticker` (panel), `race-log` (Python automation), `race-stats` (AI tools), `carbon-theme`, `finals-screens` |
+| `plugins.json` | the listed plugins, one GitHub repository each. Real ones to learn from: `bob9/fpv-race-pits-plugin-lap-ticker` (panel), `-race-log` (Python automation), `-race-stats` (AI tools), `-carbon-theme`, `-finals-screens` |
+| `plugins/` | not committed: `python3 scripts/sources.py` fetches every listed plugin's latest release here (`--only <owner>/<repo>` for one) |
 | `sdk/js`, `sdk/python`, `sdk/go` | the SDKs (copy, don't edit, in a plugin) |
-| `scripts/` | `new-plugin.py`, `devhost.py`, `validate.py`, `make-preview.py` (and CI's build, sign and docs tools) |
+| `scripts/` | `new-plugin.py`, `devhost.py`, `validate.py`, `make-preview.py`, `sources.py` (and CI's build, sign and docs tools) |
 
-Working on the registry itself (tools, workflows, schema)? Run `make check` before committing:
-validation with tests and smoke runs, `python3 -m unittest discover -s scripts -p "test_*.py"`, the Go SDK's tests,
+Working on the registry itself (tools, workflows, schema)? Run `python3 scripts/sources.py`, then `make check`
+before committing: validation with tests and smoke runs, `python3 -m unittest discover -s scripts -p "test_*.py"`, the Go SDK's tests,
 and `python3 scripts/build-docs.py --check`.
 
 
@@ -119,8 +131,8 @@ FILE: docs/README.md
 
 A **plugin** adds something to [fpv-race-pits](https://fpv-race-pits.com), the FPV race-day app: a new look, stream
 screens, a timer, a link to your club's website, a caller voice, tools for AI agents, or something that happens by
-itself when racing does. Plugins live in this repository; once a pull request is merged, every club sees the plugin
-in **Settings → Plugins → Browse plugins** and installs it with one press.
+itself when racing does. Each plugin lives in its own GitHub repository, and this registry lists it; once it's
+listed, every club sees it in **Settings → Plugins → Browse plugins** and installs it with one press.
 
 New here? Make one in five minutes: **[Getting started](getting-started/README.md)**.
 
@@ -169,7 +181,7 @@ New here? Make one in five minutes: **[Getting started](getting-started/README.m
 
 **Ship it**
 - [Testing](testing.md): without the app, in the app's developer mode, with an AI agent
-- [Publishing](publishing.md): the pull request, review, updates
+- [Publishing](publishing.md): your own repository, a release, the one-line pull request, updates
 - [Review checklist](review-checklist.md) · [Security model](security.md)
 - [Using plugins](using-plugins.md) (for race directors) · [For maintainers](maintainers.md)
 
@@ -188,11 +200,13 @@ You'll make a plugin, run it without the app, check it the way the registry does
 
 ## What you need
 
-- **This repository**: fork it on GitHub, then `git clone` your fork (or just clone it to try things).
+- **This repository**, for the tools: `git clone https://github.com/bob9/fpv-race-pits-plugins`. Your plugin goes
+  in its own folder next to it (and later its own GitHub repository).
 - **Python 3.9+**: the tools are Python with no extra packages.
 - For a plugin with code: **Node.js 18+** (JavaScript), **Python 3.9+**, or **Go 1.24+**. A theme or scene pack
   needs nothing else.
 - To try it in the app: **fpv-race-pits** on the same computer.
+- To publish it: a **GitHub** account.
 
 ## Pick a path
 
@@ -211,18 +225,21 @@ needs and what the app does with it.
 Every path follows the same five steps:
 
 ```sh
-# 1. Start from the template for your type (it fills in your id and name, and adds you to CODEOWNERS)
+# 1. Start from the template for your type, in this repository's folder. It makes ../lap-board/, its own git
+#    repository, with your id and name filled in.
 python3 scripts/new-plugin.py --type overlay --id com.yourclub.lap-board --name "Lap board" --github your-github-name
+cd ../lap-board
 
 # 2. Run it without the app: a pretend heat, its buttons, its AI tools
-python3 scripts/devhost.py plugins/lap-board --race --action current
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action current
 
 # 3. Check it the way the registry will
-python3 scripts/validate.py plugins/lap-board --smoke --run-tests
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 
-# 4. Try it in the app: Settings → Plugins → Developer mode → Load a folder → plugins/lap-board
+# 4. Try it in the app: Settings → Plugins → Developer mode → Load a folder → the lap-board folder
 
-# 5. Publish: commit, push to your fork, open a pull request (docs/publishing.md)
+# 5. Publish: push it to a public GitHub repository, publish a release tagged v1.0.0, and open a pull request
+#    that adds "your-github-name/lap-board" to plugins.json (docs/publishing.md)
 ```
 
 **Ids.** A plugin's id is lowercase reverse-DNS of something you own — `com.yourclub.lap-board`, or
@@ -248,7 +265,7 @@ python3 scripts/new-plugin.py --type other --id io.github.yourname.lap-counter -
   --author "Your club" --github yourname
 ```
 
-You get `plugins/lap-counter/` with:
+You get `../lap-counter/`, next to this repository, as its own git repository:
 
 | File | What it is |
 | --- | --- |
@@ -256,6 +273,9 @@ You get `plugins/lap-counter/` with:
 | `main.mjs` | the code |
 | `fpvracepits.mjs` | the SDK, one file, no dependencies ([reference](../reference/sdk-js.md)) |
 | `README.md`, `CHANGELOG.md` | what people read in the registry |
+| `LICENSE`, `.github/workflows/check.yml` | MIT with your name, and the registry's check on every push to GitHub |
+
+The rest of this page runs in that folder: `cd ../lap-counter`.
 
 ## 2. Write it
 
@@ -299,7 +319,7 @@ racing happens ([types](../concepts/plugin-types.md)).
 ## 3. Run it without the app
 
 ```sh
-python3 scripts/devhost.py plugins/lap-counter --race --action counts
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action counts
 ```
 
 `devhost.py` is a stand-in for fpv-race-pits: it starts your plugin, plays it a pretend heat (four pilots, three
@@ -317,16 +337,16 @@ laps each), presses the button and prints everything your plugin says:
 ## 4. Check it
 
 ```sh
-python3 scripts/validate.py plugins/lap-counter --smoke
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke
 ```
 
-The same check every pull request gets. Fix anything under `error:`; `warning:` lines are worth fixing (a
+The same check the registry runs on every release. Fix anything under `error:`; `warning:` lines are worth fixing (a
 screenshot helps people choose it).
 
 ## 5. Try it in fpv-race-pits
 
 1. **Settings → Plugins → Developer mode**: turn it on.
-2. **Load a folder**: the full path of `plugins/lap-counter`. It appears as **Your development copy**.
+2. **Load a folder**: the full path of your `lap-counter` folder. It appears as **Your development copy**.
 3. Run a heat (or a practice with the simulator timer), then press **Laps today** on the plugin.
 4. Changed the code? Press **Reload**. Something wrong? Open **Logs**.
 
@@ -335,7 +355,8 @@ screenshot helps people choose it).
 - Make it show up on the stream: [panels and pages](../concepts/ui-panels-and-pages.md), or start again from the
   `overlay` template.
 - Let AI agents ask for the counts: add a `contributes.tools` entry ([AI tools](../concepts/actions-and-ai-tools.md)).
-- Publish it: [publishing](../publishing.md).
+- Publish it: push it to a public GitHub repository, publish a release tagged `v1.0.0`, and open a pull request
+  that adds it to `plugins.json` ([publishing](../publishing.md)).
 
 
 ====================================================================================================
@@ -355,9 +376,10 @@ python3 scripts/new-plugin.py --type automation --id io.github.yourname.lap-coun
   --author "Your club" --github yourname
 ```
 
-The `automation` template is Python. You get `plugins/lap-counter/` with `plugin.json`, `main.py`,
-`fpvracepits.py` (the SDK, [reference](../reference/sdk-python.md)), a `tally.py` with its `tests/`, a README and a
-CHANGELOG. For this walk-through, delete `tally.py` and `tests/`.
+The `automation` template is Python. You get `../lap-counter/`, next to this repository, as its own git
+repository: `plugin.json`, `main.py`, `fpvracepits.py` (the SDK, [reference](../reference/sdk-python.md)), a
+`tally.py` with its `tests/`, a README, a CHANGELOG, a `LICENSE` and the registry's check for GitHub. For this
+walk-through, delete `tally.py` and `tests/`. The rest of this page runs in that folder: `cd ../lap-counter`.
 
 ## 2. Write it
 
@@ -407,7 +429,7 @@ and delete its `settings`. (`print()` is fine: the SDK sends it to the plugin's 
 ## 3. Run it without the app
 
 ```sh
-python3 scripts/devhost.py plugins/lap-counter --race --action counts
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action counts
 ```
 
 The stand-in app plays a pretend heat and presses your button; the last line is your answer:
@@ -416,20 +438,23 @@ The stand-in app plays a pretend heat and presses your button; the last line is 
 ## 4. Check it
 
 ```sh
-python3 scripts/validate.py plugins/lap-counter --smoke --run-tests
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 ```
 
 ## 5. Try it in fpv-race-pits
 
-**Settings → Plugins → Developer mode** → **Load a folder** → the full path of `plugins/lap-counter`. Race a heat,
-then press **Laps today**. **Reload** after a change; **Logs** when something's wrong.
+**Settings → Plugins → Developer mode** → **Load a folder** → the full path of your `lap-counter` folder. Race a
+heat, then press **Laps today**. **Reload** after a change; **Logs** when something's wrong.
 
 ## Good to know
 
 - Handlers run one event at a time, in order; requests from the app (actions) each get their own thread, so keep
   shared data behind a `threading.Lock` when both touch it (the automation template shows how).
 - Its own folder for files is `p.init["plugin"]["dataDir"]` (ask for the `files` permission).
-- Tests: put `test_*.py` in `tests/`; CI runs `python3 -m unittest discover -s tests` in the plugin folder.
+- Tests: put `test_*.py` in `tests/`; the registry runs `python3 -m unittest discover -s tests` in the plugin
+  folder.
+- Publish it: push it to a public GitHub repository, publish a release tagged `v1.0.0`, and open a pull request
+  that adds it to `plugins.json` ([publishing](../publishing.md)).
 
 
 ====================================================================================================
@@ -442,24 +467,19 @@ Ten minutes to a compiled plugin that counts every pilot's laps and shows the co
 timers and hardware: one small program per computer, nothing for the club to install. You need Go 1.24+, Python
 3.9+ (for the tools) and this repository cloned.
 
-You never commit the program: the registry builds it from your source for Windows, macOS and Linux (Intel and
-ARM) when your pull request is merged, and signs each build.
+You never commit the program: the registry builds it from your release's source for Windows, macOS and Linux
+(Intel and ARM), and signs each build.
 
 ## 1. The folder
 
-Make `plugins/lap-counter/` with three files.
+Your plugin is its own repository. From your clone of this repository, make a `lap-counter` folder next to it;
+everything else on this page runs in that folder:
 
-`go.mod` — the `replace` line builds against this repository's SDK, so reviewers and CI use exactly the SDK they see:
-
+```sh
+mkdir ../lap-counter && cd ../lap-counter && git init
 ```
-module github.com/yourname/lap-counter
 
-go 1.24
-
-require github.com/bob9/fpv-race-pits-plugins/sdk/go v0.0.0
-
-replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go
-```
+Then add two files.
 
 `plugin.json` — the program is always `bin/<name>` (`bin/<name>.exe` on Windows):
 
@@ -540,13 +560,26 @@ func main() {
 }
 ```
 
-Add a `README.md` (what it does, its settings, its permissions and why) and a line for your folder in
-`.github/CODEOWNERS` (`/plugins/lap-counter/ @yourname @bob9`).
+Now `go.mod`, with the SDK as a module (the one in this repository, `github.com/bob9/fpv-race-pits-plugins/sdk/go`):
+
+```sh
+go mod init github.com/yourname/lap-counter
+go mod edit -go=1.24
+go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main
+go mod tidy
+```
+
+The registry builds with Go 1.24, so keep `go 1.24` in `go.mod`. `go get` writes the SDK's version into `go.mod` and
+its checksums into `go.sum`: commit both. (`@main` is the SDK as it is on GitHub now; run it again to move to a
+newer one.)
+
+Add a `README.md` (what it does, its settings, its permissions and why), a `LICENSE` (the MIT text with your name),
+and a `.gitignore` with `bin/`.
 
 ## 2. Run it without the app
 
 ```sh
-python3 scripts/devhost.py plugins/lap-counter --race --action counts
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action counts
 ```
 
 The stand-in app builds it (`go build`) into a temporary folder, plays it a pretend heat and presses the button:
@@ -555,20 +588,27 @@ The stand-in app builds it (`go build`) into a temporary folder, plays it a pret
 ## 3. Check it
 
 ```sh
-python3 scripts/validate.py plugins/lap-counter --smoke --package
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --package
 ```
 
-`--package` builds the package for this computer, as CI will for every platform.
+`--package` builds the package for this computer, as the registry will for every platform.
 
 ## 4. Try it in fpv-race-pits
 
 Build it where the app expects it, then load the folder:
 
 ```sh
-cd plugins/lap-counter && go build -o bin/lap-counter . && cd -
+go build -o bin/lap-counter .
 ```
 
-**Settings → Plugins → Developer mode → Load a folder** → `plugins/lap-counter`. (`bin/` is ignored by git.)
+**Settings → Plugins → Developer mode → Load a folder** → your `lap-counter` folder.
+
+## 5. Publish it
+
+Push it to a public GitHub repository, publish a release tagged `v1.0.0`, and open a pull request here that adds
+`"yourname/lap-counter"` to `plugins.json` ([publishing](../publishing.md)). To check it on every push, copy
+`.github/workflows/check.yml` from [publishing](../publishing.md#checking-it-in-your-own-repository), with
+`actions/setup-go` (`go-version: "1.24"`) in place of `actions/setup-node`.
 
 ## Good to know
 
@@ -576,8 +616,8 @@ cd plugins/lap-counter && go build -o bin/lap-counter . && cd -
   [the timer guide](../guides/timer.md).
 - The SDK has the 1.2 helpers too: KV storage, the REST API with the plugin's own token, health and sync reports
   ([Go SDK reference](../reference/sdk-go.md), `sdk/go/examples/sync-demo`).
-- Only the standard library and this SDK are available offline in CI; other modules need a `go.sum` and are
-  fetched when it builds — keep them few, reviewers read them.
+- Other modules are fetched when it builds, like the SDK: list them in `go.mod` and `go.sum` — keep them few,
+  reviewers read them.
 
 
 ====================================================================================================
@@ -597,15 +637,19 @@ python3 scripts/new-plugin.py --type theme --id io.github.yourname.sunset --name
   --author "Your club" --github yourname --description "Warm sunset oranges on deep purple, for evening racing."
 ```
 
-You get `plugins/sunset/`:
+You get `../sunset/`, next to this repository, as its own git repository:
 
 ```
-plugins/sunset/
-  plugin.json             type "theme", contents.skins → the skin file
-  skins/sunset.json       the skin: design tokens (colours, fonts, corners, background …)
-  screenshots/preview.png what Browse plugins shows
+sunset/
+  plugin.json                   type "theme", contents.skins → the skin file
+  skins/sunset.json             the skin: design tokens (colours, fonts, corners, background …)
+  screenshots/preview.png       what Browse plugins shows
   README.md, CHANGELOG.md
+  LICENSE                       MIT, with your name
+  .github/workflows/check.yml   the registry's check, on every push to GitHub
 ```
+
+The rest of this page runs in that folder: `cd ../sunset`.
 
 ## 2. Make it yours
 
@@ -629,7 +673,7 @@ Easier still: design it in the app (**Settings → Skins → More → Duplicate 
 ## 3. A picture
 
 ```sh
-python3 scripts/make-preview.py plugins/sunset/skins/sunset.json -o plugins/sunset/screenshots/preview.png
+python3 ../fpv-race-pits-plugins/scripts/make-preview.py skins/sunset.json -o screenshots/preview.png
 ```
 
 draws a mock race screen in your colours. A real screenshot is better: in the app, **Settings → Skins → Try it**,
@@ -638,7 +682,7 @@ then take a screenshot (16:9, 1 MB or less).
 ## 4. Check it
 
 ```sh
-python3 scripts/validate.py plugins/sunset
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone
 ```
 
 It checks every token against what the app accepts, that colours are colours, that fonts exist, and that the
@@ -646,13 +690,14 @@ folder carries no code.
 
 ## 5. Try it in the app
 
-**Settings → Plugins → Developer mode → Load a folder** → `plugins/sunset`. Turn it on: the skin appears in
+**Settings → Plugins → Developer mode → Load a folder** → your `sunset` folder. Turn it on: the skin appears in
 **Settings → Skins** (nothing changes until you press **Try it** or **Apply**). Turn the plugin off and the skin
 goes again.
 
 ## 6. Publish
 
-Commit, push to your fork and open a pull request ([publishing](../publishing.md)). The bot comments with how it will
+Commit, push it to a public GitHub repository, and publish a release tagged `v1.0.0`. Then open a pull request here
+that adds `"yourname/sunset"` to `plugins.json` ([publishing](../publishing.md)). The bot comments with how it will
 look in Browse plugins.
 
 
@@ -701,18 +746,19 @@ licence — no scripts, web pages or SVG. That is what makes it safe to install 
 
 ## The folder for each type
 
-Every plugin lives in `plugins/<name>/`, where `<name>` is the last part of its id (`com.yourclub.lap-board` →
-`plugins/lap-board/`; the full id when that's taken). Every folder has:
+Every plugin lives in its own GitHub repository, with `plugin.json` at the top (or in a folder that its line in
+`plugins.json` names). `new-plugin.py` makes it in a folder named after the last part of its id
+(`com.yourclub.lap-board` → `lap-board/`). Every plugin has:
 
 | File | Required | What it is |
 | --- | --- | --- |
 | `plugin.json` | yes | the manifest ([reference](../reference/manifest.md)) |
 | `README.md` | yes | what it does, how to set it up, why it needs each permission |
 | `CHANGELOG.md` | recommended | `## 1.2.0` sections, newest first; the newest shows as "What's new" in the app |
-| `LICENSE` | when not MIT | the licence text (MIT plugins are covered by the repository's licence) |
+| `LICENSE` | when not MIT; recommended for MIT | the licence text (`new-plugin.py` adds MIT with your name) |
 | `screenshots/` | themes and scene packs: yes; others: recommended | png, jpg or webp, 1 MB or less each, 16:9 |
 | `icon.png` / `icon.svg` | optional | square, 256 KB or less |
-| `test/` or `tests/` | recommended for code | run by CI on every pull request |
+| `test/` or `tests/` | recommended for code | run by the registry on every release |
 
 Then, by type:
 
@@ -758,9 +804,9 @@ The registry runs plugins the same way on every club's computer, so code plugins
 | Go | `{"default": "bin/<name>", "windows": "bin/<name>.exe"}` + `go.mod` | nothing: the registry builds a program for each computer |
 
 No `npm install` or `pip install` happens on the club's computer: use the language's standard library and the SDK.
-If you really need a library, bundle it into one reviewed file (and keep its source in the folder), or use Go. A
-compiled file you didn't build here must be listed in `bundledBinaries` with where it was built from, and a reviewer
-checks it.
+If you really need a library, bundle it into one reviewed file (and keep its source in the repository), or use Go.
+A compiled file the registry doesn't build from source must be listed in `bundledBinaries` with where it was built
+from, and a reviewer checks it.
 
 ## URL scenes (scene sources)
 
@@ -846,7 +892,7 @@ The full message list is in [PROTOCOL.md](../PROTOCOL.md).
 ## Updates
 
 The app reads the registry when it starts, every 6 hours, and when **Browse plugins** opens. A newer version of an
-installed plugin shows **Update**. Signed plugins (everything merged here, once the registry's key is set up)
+installed plugin shows **Update**. Signed plugins (everything listed here, once the registry's key is set up)
 update by themselves — never while a heat is staged or racing (they wait for the race to end), never when the new
 version asks for more than the club allowed, and not at all if the club turned automatic updates off for it.
 
@@ -877,8 +923,8 @@ ask about every one, and clubs trust plugins that ask for little.
 | `store.write` | reserved; no write calls yet | — |
 
 **"Declared"** means the app shows it and the reviewer checks it, but can't stop a program from doing it — a plugin
-is a program on the club's computer. That's why every plugin in this registry is reviewed, and why plugins from
-anywhere else install as **Not checked**.
+is a program on the club's computer. That's why every plugin in this registry is reviewed before it's listed
+(and again when a release asks for more), and why plugins from anywhere else install as **Not checked**.
 
 ## Websites: `networkHosts`
 
@@ -917,8 +963,10 @@ Each installed plugin says where it came from:
 | **Not checked** | installed from a file, a link or GitHub — or an unsigned package |
 | **Your development copy** | loaded from a folder in developer mode |
 
-Every plugin merged here is reviewed, and the registry signs its package with the fpv-race-pits plugin key; the app
-checks the signature (and that it's for exactly this plugin, version and computer) before calling it **Checked**.
+Every plugin listed here was reviewed before it was listed, every release passes the registry's checks, and the
+registry builds its package from the release's public source and signs it with the fpv-race-pits plugin key; the
+app checks the signature (and that it's for exactly this plugin, version and computer) before calling it
+**Checked**.
 
 ## Approval
 
@@ -1191,8 +1239,9 @@ send({ type: "fpvracepits:action", requestId: "r1", action: "snapshot", params: 
 | `fpvracepits:action-result` `{requestId, ok, result \| error}` | an action finished |
 
 The usual pattern: the plugin keeps state and publishes it on `plugin.<id>.<name>`; the page asks for a snapshot
-(an action) when it opens, then redraws on every event. `plugins/lap-ticker` and `templates/overlay` do exactly
-this.
+(an action) when it opens, then redraws on every event.
+[`bob9/fpv-race-pits-plugin-lap-ticker`](https://github.com/bob9/fpv-race-pits-plugin-lap-ticker) and
+`templates/overlay` do exactly this.
 
 ## Looking right
 
@@ -1331,10 +1380,10 @@ its tools. `contributes.tools` turns actions into tools:
 | `destructive` | it deletes or overwrites something |
 | `consent` | the agent must ask the race director first (and pass `userConfirmed: true`). Use it for anything that posts publicly, changes results or affects a live race. |
 
-Tools appear while the plugin runs and vanish when it's off. Test them without the app:
+Tools appear while the plugin runs and vanish when it's off. Test them without the app, in your plugin's folder:
 
 ```sh
-python3 scripts/devhost.py plugins/race-stats --race --tool fastest_laps='{"limit": 3}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool fastest_laps='{"limit": 3}'
 ```
 
 ## Good tools
@@ -1428,12 +1477,12 @@ FILE: docs/guides/theme.md
 
 A theme gives every screen a new look — the operator app, the stream overlays, the big screen, pilot phones and the
 club website — from one set of design tokens. It's **content only**: no code, no permissions. Example:
-[`plugins/carbon-theme`](../../plugins/carbon-theme); template: [`templates/theme`](../../templates/theme).
+[`bob9/fpv-race-pits-plugin-carbon-theme`](https://github.com/bob9/fpv-race-pits-plugin-carbon-theme); template: [`templates/theme`](../../templates/theme).
 
 ## The folder
 
 ```
-plugins/<name>/
+your-plugin/
   plugin.json             "type": "theme", "contents": {"skins": ["skins/<skin>.json"]}
   skins/<skin>.json       a skin document — or skins/<skin>.frpskin, exported from the app
   screenshots/preview.png required: what Browse plugins shows
@@ -1464,7 +1513,7 @@ plugin is turned on; the club presses **Try it**, then **Apply**.
 1. **In the app** (easiest for pictures and fonts): **Settings → Skins → More → Duplicate & edit**, design it, then
    **More → Export (.frpskin)…** (untick stream screens unless you mean to ship them). Put the `.frpskin` in
    `skins/` and list it. The validator unpacks it and checks everything inside.
-2. **By hand**: a `.json` skin document, below. Readable in a pull request, which reviewers like.
+2. **By hand**: a `.json` skin document, below. Readable on GitHub, which reviewers like.
 
 ## The skin document
 
@@ -1558,10 +1607,10 @@ In a `.frpskin` they're files in `assets/`. Mind the licence of any font you shi
 
 ## The picture
 
-`screenshots/preview.png` is required. Draw one from the skin:
+`screenshots/preview.png` is required. Draw one from the skin (in your plugin's folder):
 
 ```sh
-python3 scripts/make-preview.py plugins/sunset/skins/sunset.json -o plugins/sunset/screenshots/preview.png
+python3 ../fpv-race-pits-plugins/scripts/make-preview.py skins/sunset.json -o screenshots/preview.png
 ```
 
 or, better, take a screenshot in the app after **Try it** (16:9, 1 MB or less). More screenshots — the stream, a
@@ -1570,7 +1619,7 @@ phone — help people choose.
 ## Check and try
 
 ```sh
-python3 scripts/validate.py plugins/sunset
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone
 ```
 
 Then **Settings → Plugins → Developer mode → Load a folder**, turn it on, and **Settings → Skins → Try it**.
@@ -1590,13 +1639,13 @@ FILE: docs/guides/scene.md
 
 A scene pack brings stream and big-screen **screens** — layouts of live widgets made in the app's screen designer —
 and, optionally, URL **scene sources** with profiles that say which scene to show when. A pack of screens is
-**content only**: no code, no permissions. Example: [`plugins/finals-screens`](../../plugins/finals-screens);
+**content only**: no code, no permissions. Example: [`bob9/fpv-race-pits-plugin-finals-screens`](https://github.com/bob9/fpv-race-pits-plugin-finals-screens);
 template: [`templates/scene`](../../templates/scene).
 
 ## The folder
 
 ```
-plugins/<name>/
+your-plugin/
   plugin.json               "type": "scene", "contents": {"views": ["views/<screen>.frpview", …]}
   views/<screen>.frpview    one file per screen (up to 24)
   screenshots/<screen>.png  required: at least one
@@ -1701,10 +1750,10 @@ loading the pack in developer mode is the real test.
 
 ## Pictures
 
-At least one screenshot. Wireframes from the layout:
+At least one screenshot. Wireframes from the layout (in your plugin's folder):
 
 ```sh
-python3 scripts/make-preview.py plugins/finals-pack/views/race.frpview -o plugins/finals-pack/screenshots/race.png
+python3 ../fpv-race-pits-plugins/scripts/make-preview.py views/race.frpview -o screenshots/race.png
 ```
 
 A real screenshot from the designer's preview is much better.
@@ -1718,7 +1767,7 @@ content only. See [scenes, screens and themes](../concepts/scenes-and-themes.md)
 ## Check and try
 
 ```sh
-python3 scripts/validate.py plugins/finals-pack
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone
 ```
 
 Then **Settings → Plugins → Developer mode → Load a folder**, turn it on, and open **Broadcast → Custom views**.
@@ -1732,7 +1781,7 @@ FILE: docs/guides/overlay.md
 
 An overlay shows something live: a panel on the operator screen or the stream, a page in the app, a data feed custom
 screens can bind to, or a scene for OBS. Usually it's a little code that listens to the race plus an HTML page.
-Examples: [`plugins/lap-ticker`](../../plugins/lap-ticker) (an operator panel) and
+Examples: [`bob9/fpv-race-pits-plugin-lap-ticker`](https://github.com/bob9/fpv-race-pits-plugin-lap-ticker) (an operator panel) and
 [`templates/overlay`](../../templates/overlay) (a stream panel and a feed).
 
 (Only screens made in the designer, no code? That's a [scene pack](scene.md) — or an overlay with
@@ -1741,7 +1790,7 @@ Examples: [`plugins/lap-ticker`](../../plugins/lap-ticker) (an operator panel) a
 ## The folder
 
 ```
-plugins/<name>/
+your-plugin/
   plugin.json
   main.mjs          listens to events, keeps state, publishes it
   lib.mjs           the logic, without I/O, so it can be tested
@@ -1800,10 +1849,12 @@ are that pattern in 100 lines; [panels and pages](../concepts/ui-panels-and-page
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-node --test plugins/last-lap/test/
-python3 scripts/devhost.py plugins/last-lap --race --action current
-python3 scripts/validate.py plugins/last-lap --smoke --run-tests
+node --test test/
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action current
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 ```
 
 Open `ui/index.html` straight in a browser to work on the layout (it shows its fallbacks), then load the plugin in
@@ -1907,10 +1958,12 @@ typo in a URL fails loudly instead of leaking data somewhere.
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-python3 scripts/devhost.py plugins/results-site --race --settings '{"apiKey": "test"}'
-python3 scripts/devhost.py plugins/results-site --action test --settings '{"apiKey": "…"}' --allow-network
-python3 scripts/devhost.py plugins/results-site --webhook strava='{"hello": 1}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --settings '{"apiKey": "test"}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action test --settings '{"apiKey": "…"}' --allow-network
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --webhook strava='{"hello": 1}'
 ```
 
 Without `--allow-network`, `net.fetch` is refused (after checking the permission and host), so you see exactly what
@@ -2029,9 +2082,11 @@ if __name__ == "__main__":
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-python3 scripts/devhost.py plugins/gatebox --timer 10           # connect, detect for 10 s, stop
-python3 scripts/validate.py plugins/gatebox --smoke
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --timer 10           # connect, detect for 10 s, stop
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke
 ```
 
 The stand-in app prints every detection and status. Then in the app: load the folder in developer mode, choose the
@@ -2111,8 +2166,10 @@ def synthesize(params):
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-python3 scripts/devhost.py plugins/cloud-voice --speak "Pilots, arm your quads" --settings '{"apiKey": "…"}' --allow-network
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --speak "Pilots, arm your quads" --settings '{"apiKey": "…"}' --allow-network
 ```
 
 prints the voices and the format, sample rate, length and size of what it made. In the app, load the folder in
@@ -2127,7 +2184,7 @@ FILE: docs/guides/ai-tool.md
 
 An ai-tool plugin gives AI agents connected to fpv-race-pits — Claude, ChatGPT, Gemini, any MCP client — new tools:
 questions they can answer ("who's flying the most consistent laps?") or things they can do ("post the podium to
-Discord"). Each tool is an action of your plugin. Example: [`plugins/race-stats`](../../plugins/race-stats);
+Discord"). Each tool is an action of your plugin. Example: [`bob9/fpv-race-pits-plugin-race-stats`](https://github.com/bob9/fpv-race-pits-plugin-race-stats);
 template: [`templates/ai-tool`](../../templates/ai-tool).
 
 ## plugin.json
@@ -2202,10 +2259,12 @@ plugin declared.
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-node --test plugins/heat-coach/test/
-python3 scripts/devhost.py plugins/heat-coach --race --tool compare_pilot='{"pilot": "Zippy"}'
-python3 scripts/validate.py plugins/heat-coach --smoke --run-tests
+node --test test/
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool compare_pilot='{"pilot": "Zippy"}'
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 ```
 
 The smoke run calls every `readOnly` tool once with sample values for required parameters, so make them cope with
@@ -2221,7 +2280,7 @@ FILE: docs/guides/automation.md
 
 An automation does something by itself when racing happens: log every lap to a spreadsheet, announce a pilot's
 50th lap, back up results after each heat, light the gate LEDs for the leader, answer a webhook. Examples:
-[`plugins/race-log`](../../plugins/race-log) (a CSV of every lap) and [`templates/automation`](../../templates/automation)
+[`bob9/fpv-race-pits-plugin-race-log`](https://github.com/bob9/fpv-race-pits-plugin-race-log) (a CSV of every lap) and [`templates/automation`](../../templates/automation)
 (a tally saved in its own folder, with milestones).
 
 ## The shape
@@ -2288,10 +2347,12 @@ p.handle("webhook.checkin", async ({ method, headers, query, body }) => {
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-cd plugins/my-automation && python3 -m unittest discover -s tests && cd -
-python3 scripts/devhost.py plugins/my-automation --race --action tally
-python3 scripts/devhost.py plugins/my-automation --webhook checkin='{"pilot": "Zippy"}'
+python3 -m unittest discover -s tests
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action tally
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --webhook checkin='{"pilot": "Zippy"}'
 ```
 
 
@@ -2329,7 +2390,7 @@ Every plugin's folder has a `plugin.json` at its top. The machine-readable versi
 | `screenshots` | ≤ 8: png, jpg or webp files in the folder (≤ 1 MB each; 16:9 is best) or `https://` addresses. The first is the card picture. Required for themes and scene packs. |
 | `icon` | a square png or svg in the folder, ≤ 256 KB, no scripts in an svg |
 | `homepage` | where people learn more |
-| `sourceUrl` | where the source lives; the registry fills it in for plugins here |
+| `sourceUrl` | where the source lives; the registry sets it to your repository, at the release it lists |
 
 ## What it needs
 
@@ -2895,12 +2956,15 @@ Module `github.com/bob9/fpv-race-pits-plugins/sdk/go` ([source](../../sdk/go)), 
 over a stream) and `framering` (shared-memory video frames for video processors). Examples: `sdk/go/examples/`
 (`lap-logger`, `fake-timer`, `sync-demo` for all of 1.2).
 
-In this registry, point `go.mod` at the repository's copy so CI builds exactly what reviewers read:
+Your plugin depends on it like any module. In your plugin's folder:
 
+```sh
+go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main
 ```
-require github.com/bob9/fpv-race-pits-plugins/sdk/go v0.0.0
-replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go
-```
+
+That writes the SDK's version (the commit on `main`) into `go.mod`, and its checksums into `go.sum`; commit both, so
+the registry builds your release with exactly that SDK. Run it again to move to a newer SDK. Keep `go 1.24` in
+`go.mod`: the registry builds with Go 1.24.
 
 ```go
 p := fpvracepits.New()
@@ -2962,8 +3026,8 @@ or the standard `log` package (stderr).
 ## Building
 
 The registry builds Go plugins itself (`CGO_ENABLED=0`, `-trimpath`) for `darwin-arm64`, `darwin-amd64`,
-`windows-amd64`, `linux-amd64` and `linux-arm64`, into `bin/<name>` (`bin/<name>.exe` on Windows) — never commit
-`bin/`. Locally: `go build -o bin/<name> .`, or let `scripts/devhost.py` build it.
+`windows-amd64`, `linux-amd64` and `linux-arm64`, into `bin/<name>` (`bin/<name>.exe` on Windows), from your
+release's source — never commit `bin/`. Locally: `go build -o bin/<name> .`, or let `scripts/devhost.py` build it.
 
 
 ====================================================================================================
@@ -2973,9 +3037,24 @@ FILE: docs/reference/registry.md
 # registry.json reference
 
 `registry.json`, at the top of this repository's `main` branch, is what fpv-race-pits reads for **Settings → Plugins
-→ Browse plugins** (`https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/registry.json`). It's built by
-`scripts/build-registry.py` when a pull request is merged — never edit it by hand. Entries are sorted by id and the
-file only changes when a plugin does, so it diffs cleanly.
+→ Browse plugins** (`https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/registry.json`). Never edit
+it by hand: the **Publish** workflow writes it when `plugins.json` (or the rules) change on `main`, and every two
+hours. Entries are sorted by id and the file only changes when a plugin does, so it diffs cleanly.
+
+## How it's built
+
+1. `scripts/sources.py` fetches each repository in [plugins.json](../../plugins.json) at its latest release (the
+   newest pre-release if it has no other; or the `version` its line pins), at the release's commit, into the
+   scratch folder `plugins/`. `plugins/.sources.json` records the repository, tag and commit of each.
+2. `scripts/validate.py` checks them all, as on a pull request.
+3. `scripts/build-registry.py --report out/report.json --held out/held.md` builds every package from that source
+   into `packages/` (Go: one per platform), and writes `registry.json` and the README's table.
+   `scripts/sign-packages.py` signs the packages, then `build-registry.py` runs again to list the signatures.
+
+A plugin whose new release fails the checks, can't be fetched, or asks for more permissions, API scopes or websites
+than the listed version (unless its line in plugins.json has `"approved": "<version>"`) keeps its listed entry and
+package; `out/held.md` says why, for the **Plugin releases waiting** issue. A plugin no longer in plugins.json is
+dropped. Packages are served from this repository's `packages/`; the app reads `registry.json` from `main`.
 
 ## The file
 
@@ -2986,7 +3065,7 @@ file only changes when a plugin does, so it diffs cleanly.
   "repository": "https://github.com/bob9/fpv-race-pits-plugins",
   "types":      [{ "id": "theme", "name": "Theme", "description": "…", "code": "never" }, …],
   "categories": [{ "id": "streaming", "name": "Streaming & OBS", "description": "…" }, …],
-  "removed":    [{ "id": "com.example.bad", "reason": "…", "versions": "…" }],
+  "removed":    [{ "id": "com.example.bad", "repo": "someone/bad-plugin", "reason": "…" }],
   "plugins":    [ <entry>, … ]
 }
 ```
@@ -2994,8 +3073,9 @@ file only changes when a plugin does, so it diffs cleanly.
 - `types` — every type, in the order to show them; `code` is `never` (theme), `optional` (scene, overlay) or
   `always`.
 - `categories` — from [categories.json](../../categories.json).
-- `removed` — plugins taken out, with the reason (from [removed.json](../../removed.json)). An app that has one
-  installed should tell the club why and offer to remove it.
+- `removed` — plugins taken out: `{id, repo, reason}` (from [removed.json](../../removed.json)). Their ids and
+  repositories can't be listed again. An app that has one installed should tell the club why and offer to remove
+  it.
 
 ## An entry
 
@@ -3022,8 +3102,10 @@ file only changes when a plugin does, so it diffs cleanly.
   "icon": null,
   "screenshots": [],
   "homepage": "https://fpv-race-pits.com",
-  "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins/race-stats",
-  "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugins/blob/main/plugins/race-stats/README.md",
+  "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-race-stats/tree/v1.0.0",
+  "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-race-stats/blob/v1.0.0/README.md",
+  "repo": "bob9/fpv-race-pits-plugin-race-stats",
+  "commit": "08b842afe653f27402ae1005880f20e41cc020f0",
   "minAppVersion": null,
   "minHostVersion": null,
   "protocol": "1.1",
@@ -3051,13 +3133,14 @@ file only changes when a plugin does, so it diffs cleanly.
 | `adds` | `[{kind, count, names, text}]`: what it adds (skins, screens, panels, pages, AI tools, feeds, webhooks, buttons, settings, a timer, voices …), for the card |
 | `contentOnly` | no code runs (a theme, scene or overlay without entry): safe to install without a runtime |
 | `runtime` | `node`, `python3`, `python`, `deno`, `bun` — what must be installed — or `null` (Go programs, content) |
-| `icon`, `screenshots` | absolute `https` addresses |
-| `homepage`, `sourceUrl`, `readmeUrl` | links for "More about it" |
+| `icon`, `screenshots` | absolute `https` addresses: `https://raw.githubusercontent.com/<repo>/<commit>/…`, the pictures in the release the package was built from |
+| `homepage`, `sourceUrl`, `readmeUrl` | links for "More about it". `sourceUrl` and `readmeUrl` point at the plugin's own repository, at the release tag. |
+| `repo`, `commit` | the plugin's GitHub repository (`owner/repo`) and the commit of the release its package was built from |
 | `minAppVersion` (= `minHostVersion`, for older apps), `protocol` | don't offer it to apps that are too old or speak an older protocol. Content-only entries say `"protocol": "1.2"`. |
 | `whatsNew` | the newest section of its CHANGELOG.md, for the update card |
 | `downloadUrl`, `sha256`, `size` | one package for every computer (script and content plugins). `null` for per-platform packages, which apps older than 1.2 then skip. |
 | `signed`, `signedBy`, `artifacts` | when signed: one artifact per platform (`darwin-arm64`, `darwin-amd64`, `windows-amd64`, `linux-amd64`, `linux-arm64`), each `{url, sha256, size, minisig}` (`minisig` relative to `url`). The same zip may be listed for every platform with a signature each. |
-| `verified` | merged after review. Apps before 1.2 show it as "Checked"; newer apps decide by the signature alone. |
+| `verified` | listed by the registry (reviewed when it was added; every release checked). Apps before 1.2 show it as "Checked"; newer apps decide by the signature alone. |
 
 ## Signatures
 
@@ -3078,8 +3161,9 @@ minisign -V -P "<key line from sdk/keys/plugins.pub>" -m packages/<zip> -x packa
 
 ## Packages
 
-`packages/<id>-<version>.zip` holds the plugin folder (minus tests, dotfiles and dependency folders), with fixed
-timestamps and modes, so the same files always make the same zip. Go plugins get one zip per platform,
+`packages/<id>-<version>.zip` holds the plugin's files at its release (minus tests, dotfiles and dependency
+folders), with fixed timestamps and modes, so the same files always make the same zip. The registry builds it
+itself from the release's source; it never takes a zip from the author. Go plugins get one zip per platform,
 `<id>-<version>-<os>-<arch>.zip`, with the program built from source at `bin/<name>` (`.exe` on Windows). Old
 versions' packages are removed when a new version is published.
 
@@ -3093,13 +3177,17 @@ FILE: docs/reference/tools.md
 Everything in `scripts/` is Python 3.9+ with no packages to install, so anyone — and any AI agent — can run it.
 `make help` lists the shortcuts.
 
+Your plugin lives in its own folder, next to your clone of this repository (`new-plugin.py` puts it there). The
+examples below run from this clone, with the plugin in `../my-plugin/`. From the plugin's own folder it's the same
+with the other path: `python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone`.
+
 ## validate.py — the check
 
 ```sh
-python3 scripts/validate.py plugins/my-plugin                    # one plugin (or several folders)
-python3 scripts/validate.py                                      # every plugin and template
-python3 scripts/validate.py plugins/my-plugin --smoke --run-tests --package   # all of it
-python3 scripts/validate.py --base origin/main --changed --run-tests --smoke --package --markdown preview.md   # CI
+python3 scripts/validate.py ../my-plugin --standalone                                # one plugin (or several folders)
+python3 scripts/validate.py ../my-plugin --standalone --smoke --run-tests --package  # all of it
+python3 scripts/validate.py                                    # every template, and every plugin sources.py fetched
+python3 scripts/validate.py --base origin/main --run-tests --smoke --package --json out/report.json --markdown out/preview.md   # CI
 ```
 
 It checks, in order:
@@ -3109,8 +3197,8 @@ It checks, in order:
    actions, scene profiles pointing at sources, `network` ⇄ `networkHosts`, protocol 1.2 fields).
 2. **The registry's rules**: `type`, 1–3 known `categories`, `description` 20–300 characters, `name` ≤ 40,
    `author`, `license` (and a `LICENSE` file when not MIT), a README, screenshots that exist and are real pictures
-   (required for content plugins), the folder named after the id, reserved ids, a `.github/CODEOWNERS` line, ids
-   not in `removed.json` or used twice.
+   (required for content plugins), the folder named after the id (not with `--standalone`), reserved ids, ids not
+   in `removed.json` or used twice.
 3. **Every file**: ≤ 8 MB each and 16 MB together; no programs or archives unless listed in `bundledBinaries`; no
    fake pictures; no secrets (keys, tokens, webhook addresses); no scripts in SVG; for content plugins, no code at
    all. Go plugins must not commit `bin/`.
@@ -3119,8 +3207,10 @@ It checks, in order:
 5. **The type fits**: what each type needs ([types](../concepts/plugin-types.md)); content-only rules.
 6. **Review notes** (not errors): what it asks for, websites its code mentions that aren't in `networkHosts`, and
    code that starts programs, opens its own network connections, writes files or runs code from text.
-7. With `--base`: **version** raised for every changed plugin, the **id** unchanged, deleted plugins in
-   `removed.json`, and a note when a version asks for more than the last.
+7. **Against the registry**, for a release `sources.py` fetched: its id isn't another repository's, its
+   **version** isn't lower than the listed one, a listed version's release hasn't changed, and a note when it asks
+   for more than the listed version. With `--base`: a warning if a pull request includes `registry.json` or
+   `packages/`.
 8. With `--run-tests`: its tests (`node --test` on `test/*.test.mjs`, `python3 -m unittest discover -s tests`,
    `go test ./...`). With `--smoke`: a run in the stand-in app (below). With `--package`: its package, within 16 MB
    (`--all-platforms` builds Go plugins for every platform).
@@ -3129,7 +3219,7 @@ It checks, in order:
 | --- | --- |
 | `--changed` | with `--base`: only plugin folders changed since then (everything when `scripts/`, `sdk/`, the schema, `categories.json`, `removed.json` or CODEOWNERS changed) |
 | `--json FILE`, `--markdown FILE`, `--raw-base URL` | machine-readable results; the pull-request preview (screenshots from `URL`) |
-| `--standalone` | a plugin in your own repository: skip the folder-name and CODEOWNERS rules |
+| `--standalone` | a plugin in your own repository: skip the folder-name and CODEOWNERS rules (a folder outside this clone always is) |
 | `--quiet` | problems only |
 
 Exit status 1 when anything must be fixed.
@@ -3137,15 +3227,15 @@ Exit status 1 when anything must be fixed.
 ## devhost.py — the stand-in app
 
 ```sh
-python3 scripts/devhost.py plugins/x --race                          # a pretend heat: 4 pilots × 3 laps, results, confirmed
-python3 scripts/devhost.py plugins/x --event race.result             # one sample event
-python3 scripts/devhost.py plugins/x --event race.lap=@lap.json      # your own
-python3 scripts/devhost.py plugins/x --action snapshot --action clear='{"all": true}'
-python3 scripts/devhost.py plugins/x --tool fastest_laps='{"limit": 3}'
-python3 scripts/devhost.py plugins/x --webhook checkin='{"pilot": "Zippy"}'
-python3 scripts/devhost.py plugins/x --timer 5                       # timers: connect, detect 5 s, stop
-python3 scripts/devhost.py plugins/x --speak "Pilots, arm your quads" # voices
-python3 scripts/devhost.py plugins/x --check                         # the smoke test CI runs
+python3 scripts/devhost.py ../x --race                          # a pretend heat: 4 pilots × 3 laps, results, confirmed
+python3 scripts/devhost.py ../x --event race.result             # one sample event
+python3 scripts/devhost.py ../x --event race.lap=@lap.json      # your own
+python3 scripts/devhost.py ../x --action snapshot --action clear='{"all": true}'
+python3 scripts/devhost.py ../x --tool fastest_laps='{"limit": 3}'
+python3 scripts/devhost.py ../x --webhook checkin='{"pilot": "Zippy"}'
+python3 scripts/devhost.py ../x --timer 5                       # timers: connect, detect 5 s, stop
+python3 scripts/devhost.py ../x --speak "Pilots, arm your quads" # voices
+python3 scripts/devhost.py ../x --check                         # the smoke test CI runs
 ```
 
 It starts the plugin exactly as the app does (its `entry.run` for this computer, an allow-listed environment, a
@@ -3165,29 +3255,53 @@ anything printed to stdout, a crash, a refused call, a capability that wasn't de
 ```sh
 python3 scripts/new-plugin.py --list
 python3 scripts/new-plugin.py --type overlay --id com.yourclub.lap-board --name "Lap board" \
-  --author "Your club" --github your-github-name [--description "…"] [--folder plugins/…]
+  --author "Your club" --github your-github-name [--description "…"] [--folder ../…] [--no-git]
 ```
 
-Copies `templates/<type>/`, sets the id, name, author and description, copies the current SDK, names a theme's skin
-after the plugin, and adds a CODEOWNERS line for you.
+Makes the plugin as its own repository: copies `templates/<type>/` to `../<last part of the id>/` (next to this
+clone; `--folder` for elsewhere), sets the id, name, author and description, copies the current SDK, names a
+theme's skin after the plugin, adds a `LICENSE` (MIT, with the author's name) and `.github/workflows/check.yml` (the
+registry's check on every push), and runs `git init` (`--no-git` to skip). `--github` only fills in the next steps
+it prints: edit plugin.json and the README, run it, check it, put it on GitHub as a public repository with a release
+tagged `v<version>`, and open a pull request that adds it to `plugins.json`.
+
+## sources.py — fetch the listed plugins
+
+```sh
+python3 scripts/sources.py                          # every plugin in plugins.json, at its latest release
+python3 scripts/sources.py --only you/lap-board     # one (or a few) repositories
+python3 scripts/sources.py --local ..               # take each from ../<repo name>/ instead of GitHub (testing)
+python3 scripts/sources.py --changed origin/main --strict   # CI on a pull request: only what it adds or changes
+python3 scripts/sources.py --sort                   # put plugins.json in A–Z order
+```
+
+Fills `plugins/` (a scratch folder git ignores) with each listed plugin, so `validate.py` and `build-registry.py`
+can read them. Each repository is taken at its latest release (the newest pre-release if it has no other, or the
+`version` its line pins), at that release's commit; `plugins/.sources.json` records the repository, tag and commit
+of each. A plugin isn't fetched when its repository isn't public or isn't written exactly as GitHub does, has no
+release, has a release whose tag isn't `v` + plugin.json's version, or has an id another listed plugin already
+uses. It exits 1 when the list isn't A–Z, names a repository twice or names one in `removed.json` — and, with
+`--strict`, when any plugin couldn't be fetched. Set `GITHUB_TOKEN` for GitHub's higher rate limit.
 
 ## make-preview.py — a picture without a screenshot
 
 ```sh
-python3 scripts/make-preview.py plugins/x/skins/x.json -o plugins/x/screenshots/preview.png     # a skin: a mock race screen
-python3 scripts/make-preview.py plugins/x/views/race.frpview -o plugins/x/screenshots/race.png  # a screen: a wireframe
+python3 scripts/make-preview.py ../x/skins/x.json -o ../x/screenshots/preview.png     # a skin: a mock race screen
+python3 scripts/make-preview.py ../x/views/race.frpview -o ../x/screenshots/race.png  # a screen: a wireframe
 ```
 
 ## For maintainers and CI
 
 | Script | |
 | --- | --- |
-| `build-registry.py` | builds `packages/` and `registry.json` (and the README's table) from `plugins/*`; `--check` reports what would change |
+| `build-registry.py` | builds `packages/` and `registry.json` (and the README's table) from what `sources.py` fetched into `plugins/`. `--report FILE` (`validate.py --json` results): a plugin whose release failed keeps its listed version. `--held FILE`: the releases that weren't published, and why. `--check` reports what would change. |
 | `sign-packages.py` | signs every package for every platform with `PLUGIN_SIGNING_KEY` (minisign); does nothing without a key or when the key isn't in `sdk/keys/plugins.pub` |
 | `build-docs.py` | writes `llms-full.txt` from `llms.txt` and checks every relative link in the docs; `--check` for CI |
 | `test_tools.py` | the tools' own tests: `python3 -m unittest discover -s scripts -p "test_*.py"` |
 
 ## action.yml — the same check in your own repository
+
+`new-plugin.py` adds this as `.github/workflows/check.yml`:
 
 ```yaml
 - uses: actions/checkout@v4
@@ -3202,10 +3316,10 @@ python3 scripts/make-preview.py plugins/x/views/race.frpview -o plugins/x/screen
 
 | Target | Runs |
 | --- | --- |
-| `make validate` | `validate.py` on everything |
+| `make validate` | `validate.py` on every template and fetched plugin (`P=../x` for one) |
 | `make check` | everything CI runs: validation with tests, smoke runs and packages; the tools' tests; the Go SDK's tests; the docs check |
 | `make new TYPE=overlay ID=com.yourclub.x NAME="X" GITHUB=you` | `new-plugin.py` |
-| `make run P=plugins/x` | `devhost.py --race` |
+| `make run P=../x` | `devhost.py --race` |
 | `make registry`, `make docs` | `build-registry.py`, `build-docs.py` |
 | `make sync-sdk` | copy `sdk/` into every template (and say which plugins carry an older copy) |
 
@@ -3216,7 +3330,8 @@ FILE: docs/testing.md
 
 # Testing a plugin
 
-Three levels, fastest first. Do all three before you open a pull request.
+Three levels, fastest first. Do all three before you publish a release. The commands run in your plugin's folder,
+with this repository cloned next to it (`../fpv-race-pits-plugins/`).
 
 ## 1. Its own tests
 
@@ -3228,15 +3343,16 @@ Keep the logic in plain functions with no I/O (`lib.mjs`, `tally.py`) and test t
 | Python | `tests/test_*.py`, using `unittest` | `python3 -m unittest discover -s tests` |
 | Go | `*_test.go` | `go test ./...` |
 
-CI runs them on every pull request (`validate.py --run-tests`). The templates all have examples.
+The registry runs them on every release it publishes (`validate.py --run-tests`), and so does the check workflow in
+your repository on every push. The templates all have examples.
 
 ## 2. In the stand-in app, without fpv-race-pits
 
 ```sh
-python3 scripts/devhost.py plugins/my-plugin --race                 # play a heat
-python3 scripts/devhost.py plugins/my-plugin --action snapshot      # press a button
-python3 scripts/devhost.py plugins/my-plugin --tool my_tool='{"pilot": "Zippy"}'
-python3 scripts/validate.py plugins/my-plugin --smoke --run-tests --package   # what CI will say
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race                 # play a heat
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action snapshot      # press a button
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --tool my_tool='{"pilot": "Zippy"}'
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests --package   # what the registry will say
 ```
 
 `devhost.py` behaves like the app (the protocol, the permission checks, the environment) and prints every message,
@@ -3272,13 +3388,26 @@ the `plugins` scope) can drive the same loop once developer mode is on:
 | `get_plugin`, `list_plugins`, `set_plugin_enabled` | look and switch |
 | `<plugin>__<tool>` | your plugin's AI tools, while it runs |
 
-To test a plugin from this repository through an agent on the race computer: `scaffold_plugin` with the same id,
-copy your files over the scaffolded folder, `reload_plugin`, then `plugin_logs` and `run_plugin_action`. (Or ask the
-race director to **Load a folder** with your checkout.) See [build with AI](build-with-ai.md).
+To test your plugin through an agent on the race computer: `scaffold_plugin` with the same id, copy your files
+over the scaffolded folder, `reload_plugin`, then `plugin_logs` and `run_plugin_action`. (Or ask the race director
+to **Load a folder** with your plugin's folder.) See [build with AI](build-with-ai.md).
 
-## Before the pull request
+## Exactly as the registry will see it
 
-- [ ] `python3 scripts/validate.py plugins/<name> --smoke --run-tests --package` passes, warnings read
+The pull request's check fetches your latest release from GitHub and checks that. To do the same first, add your
+line to `plugins.json` in your clone of this repository, then, in that clone:
+
+```sh
+python3 scripts/sources.py --only you/lap-board                        # your latest release, into plugins/lap-board/
+python3 scripts/validate.py plugins/lap-board --run-tests --smoke --package
+```
+
+`--local ..` takes your checkout (`../lap-board/`) instead of the release on GitHub.
+
+## Before the release
+
+- [ ] `python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests --package` passes,
+      warnings read
 - [ ] It ran in the app: installed, turned on, did its job, turned off cleanly
 - [ ] Its logs are quiet and useful — no secrets, no noise every lap
 - [ ] Offline (unplug the network): it doesn't crash, and says what it couldn't do
@@ -3292,64 +3421,117 @@ FILE: docs/publishing.md
 
 # Publishing a plugin
 
-Like RotorHazard's community plugins: you send a pull request with your plugin's folder, a bot checks it and shows
-how it will look, a maintainer reviews it, and when it's merged every club sees it in **Settings → Plugins → Browse
-plugins**. Updates are pull requests too, and as the plugin's owner you review changes other people propose to it.
+Like RotorHazard's community plugins: your plugin lives in its own public GitHub repository, and this registry
+keeps the list of them in [`plugins.json`](../plugins.json). To get listed, you publish a release and open a pull
+request that adds one line. A bot checks that release and shows how it will look, a maintainer reviews it, and when
+it's merged every club sees it in **Settings → Plugins → Browse plugins**. After that, every release you publish
+reaches clubs by itself, within about two hours.
 
 ## The first time
 
-1. **Fork** [bob9/fpv-race-pits-plugins](https://github.com/bob9/fpv-race-pits-plugins) and clone your fork.
-2. **Make the plugin** in `plugins/<name>/` — `python3 scripts/new-plugin.py --type … --id … --name … --github <you>`
-   starts it from a template and adds your line to `.github/CODEOWNERS`.
-3. **Check it**: `python3 scripts/validate.py plugins/<name> --smoke --run-tests --package`, and try it in the app
-   ([testing](testing.md)).
-4. **Commit only your folder** and the CODEOWNERS line. Don't commit `registry.json`, `packages/` or `llms-full.txt`:
-   they're built after merge, so pull requests never conflict over them.
-5. **Open a pull request** against `main`. The template asks what it does, what it asks for and why, and how you
-   tested it.
+1. **Make it in its own folder.** `python3 scripts/new-plugin.py --type … --id … --name … --github <you>` (run in
+   your clone of this repository) makes `../<name>/` next to it: the template, a `LICENSE`, the registry's check as
+   a GitHub workflow, and a git repository. `plugin.json` sits at the top.
+2. **Check it** (from its folder): `python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke
+   --run-tests --package`, and try it in the app ([testing](testing.md)).
+3. **Put it on GitHub** as a **public** repository, and push.
+4. **Publish a release**: on GitHub, **Releases → Draft a new release**, with a tag of `v` and the version in
+   plugin.json (`v1.0.0`). Don't attach a zip: the registry builds the package itself, from the release's source.
+5. **Open a pull request here** that adds one line to `plugins.json`: your repository as GitHub writes it (capitals
+   too), in A–Z order.
+
+   ```json
+   "plugins": [
+     "bob9/fpv-race-pits-plugin-race-stats",
+     "you/lap-board"
+   ]
+   ```
+
+   The easy way: on GitHub, open `plugins.json`, press the pencil, add your line and **Propose changes** (GitHub
+   makes the fork for you). In a clone, `python3 scripts/sources.py --sort` puts the list in order. One plugin per
+   pull request. The template asks what it does, what it asks for and why, and how you tested it.
 
 ### What happens next
 
 | Step | Who | What |
 | --- | --- | --- |
-| Check | GitHub Actions | `validate.py` on what you changed: the schema, the rules, every file, a security scan, your tests, a run in the stand-in app, the package. Failures say exactly what to fix. |
+| Fetch | GitHub Actions | takes your repository's latest release (the newest pre-release if it has no other), at that release's commit. It stops if the repository is private, written differently from GitHub, has no release, or the tag isn't `v` + plugin.json's version; if the list isn't A–Z or names a repository twice; if the repository or id is in `removed.json`; or if the id belongs to another repository. |
+| Check | GitHub Actions | `validate.py` on that release: the schema, the rules, every file, a security scan, your tests, a run in the stand-in app, the package. Failures say exactly what to fix. |
 | Preview | the bot | a comment with your plugin as Browse will show it: name, type, categories, what it asks for in plain words, what it adds, screenshots — and notes for the reviewer. It updates on every push. |
-| Review | a maintainer (and the plugin's owners, for updates) | reads the code and the notes, against the [review checklist](review-checklist.md) |
+| Review | a maintainer | reads the code and the notes, against the [review checklist](review-checklist.md) |
 | Merge | a maintainer | |
-| Publish | GitHub Actions | builds the package (Go: for every platform), signs it with the fpv-race-pits plugin key, updates `registry.json` |
+| Publish | GitHub Actions | builds the package from your release's source (Go: for every platform), signs it with the fpv-race-pits plugin key, updates `registry.json` |
 | Browse | every fpv-race-pits | sees it the next time it reads the registry (at start, every 6 hours, when Browse opens) |
+
+Something to fix? Fix it in your repository and publish a new release. The check takes your latest release each
+time it runs: push to the pull request, or ask on it for the check to run again.
 
 ## Updating your plugin
 
-1. Change your folder.
+1. Change it in your repository.
 2. **Raise `version`** in plugin.json (semver: `1.0.1` for fixes, `1.1.0` for new things, `2.0.0` when it changes
-   how it's set up). CI refuses a changed plugin with the same version — apps only update to a newer one.
+   how it's set up). Apps only update to a newer version.
 3. Add a `## <version>` section at the top of `CHANGELOG.md`: it's shown as "What's new".
-4. Open a pull request.
+4. **Publish a release** tagged `v<version>`.
 
-Clubs with it installed are told an update is available; signed plugins update by themselves between heats. A
-version that asks for **more** permissions, websites or API scopes waits for each club to approve it, and the bot
-points that out in the preview.
+That's all — no pull request here. Every two hours the registry takes each listed plugin's latest release, checks
+it the same way as the first time, builds the package from that release's source and publishes it. Clubs with it
+installed are told an update is available; signed plugins update by themselves between heats.
 
-The id never changes. To rename a plugin, change `name`.
+Want to try a version before clubs get it? Mark its release as a **pre-release**: the registry takes your latest
+full release, and only uses a pre-release while there's no full release at all.
 
-## Who reviews what
+### When a release isn't published
 
-`.github/CODEOWNERS` lists the owners of each plugin folder. With code-owner reviews on:
+Clubs keep the version that's listed when a new release:
 
-- your pull request to your plugin needs a maintainer's approval (nobody approves their own);
-- someone else's pull request to your plugin needs **your** approval (or a maintainer's);
-- the rules, tools, workflows and SDKs are the maintainers'.
+- **fails the checks**, or **can't be fetched** (its tag doesn't match plugin.json's version, or the repository is
+  private or gone);
+- has a **lower version** than the listed one, or **changed after it was listed** (its tag was moved). Publish a
+  new version instead;
+- **asks for more**: permissions, API scopes or websites (`networkHosts`) the listed version didn't. It waits for a
+  maintainer. Open a pull request that turns your line into an object with `"approved"` set to that version, and
+  say why it needs more:
 
-To add a co-maintainer, add their GitHub name to your folder's line in a pull request.
+  ```json
+  { "repo": "you/lap-board", "approved": "1.1.0" }
+  ```
 
-## A plugin in your own repository
+  When it's merged, the release is published, and each club approves it again before it runs: automatic updates
+  never widen what a plugin may do.
 
-Prefer to develop in your own repo? Use the same check there:
+Releases that are waiting are listed, with the reason, in the **Plugin releases waiting** issue, which updates
+itself every two hours.
+
+The id never changes. To rename a plugin, change `name`. Planning to rename or move the repository? Open an issue
+first: the id belongs to the repository that's listed.
+
+## The line in plugins.json
+
+Most lines are just `"owner/repo"`. A line can be an object instead:
+
+| Field | |
+| --- | --- |
+| `repo` | `"owner/repo"`, exactly as GitHub writes it |
+| `path` | the folder that holds `plugin.json`, when it isn't at the top of the repository |
+| `version` | take this release instead of the latest (the one tagged `v<version>`) |
+| `approved` | this version may ask for more permissions, API scopes or websites than the listed one |
+
+## Who owns what
+
+You own your repository: who may change it, the pull requests other people send you, and its releases. The
+maintainers own `plugins.json`, the rules and the tools here ([CODEOWNERS](../.github/CODEOWNERS)). They review a
+plugin before it's first listed, and any release that asks for more.
+
+## Checking it in your own repository
+
+`new-plugin.py` adds `.github/workflows/check.yml`, so every push runs the registry's check:
 
 ```yaml
-# .github/workflows/check.yml in your repo
+name: Check
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -3361,12 +3543,12 @@ jobs:
         with: { path: . }
 ```
 
-When it's ready, copy the folder into `plugins/<name>/` in your fork and open a pull request — the registry
-publishes from here, so the package clubs install is exactly what was reviewed. Set `sourceUrl` to your repository.
+Started your repository another way? Add the same file.
 
 ## Compiled plugins and signed downloads
 
-- **Go**: commit the source and `go.mod`; the registry builds and signs one package per platform.
+- **Go**: commit the source, `go.mod` and `go.sum`; the registry builds your release for every platform and signs
+  each build. Never commit `bin/`.
 - **Prebuilt files** you can't avoid (a vendor's library): list each in `bundledBinaries` with its `sourceUrl`,
   `sha256` and why. Reviewers check them; expect questions.
 - **Large, closed-source first-party plugins** (such as the AUFPV platform) may be published by the maintainers as
@@ -3374,18 +3556,23 @@ publishes from here, so the package clubs install is exactly what was reviewed. 
 
 ## Taking a plugin out
 
-Open a pull request that deletes the folder and adds its id to `removed.json` with the reason. The id can't be used
-again, and apps warn clubs that still have it. Maintainers do the same for a plugin that breaks the rules
+Open a pull request that takes its line out of `plugins.json` and adds `{"id", "repo", "reason"}` to
+`removed.json`, both in the same pull request. The id and the repository can't be listed again, and apps warn clubs
+that still have it. Maintainers do the same for a plugin that breaks the rules
 ([report one](https://github.com/bob9/fpv-race-pits-plugins/issues/new/choose)).
+
+Deleting your repository, or making it private, doesn't take the plugin out: clubs keep the listed version.
 
 ## Rules
 
 - Free for every club to use. (Paid services behind an integration are fine; the plugin itself is free.)
-- Source in the open: everything that runs is in your folder, readable — no minified or obfuscated code.
+- Source in the open: a public repository, and everything that runs is in the release, readable — no minified or
+  obfuscated code.
 - It does what its description says, and nothing else.
 - The fewest permissions that work; every website it reaches listed.
 - No secrets, no tracking, no ads; no personal data sent anywhere the club didn't choose.
-- A licence that lets clubs use it (`license`; MIT unless your folder says otherwise).
+- A licence that lets clubs use it: `license` in plugin.json, and its text in `LICENSE` (`new-plugin.py` adds MIT
+  with your name).
 
 
 ====================================================================================================
@@ -3394,19 +3581,21 @@ FILE: docs/review-checklist.md
 
 # Review checklist
 
-What a maintainer (or a plugin's owner) checks before merging. Authors: check it yourself first — the bot's preview
-comment covers the first section for you.
+What a maintainer checks before a plugin is listed, and before approving a release that asks for more. Authors:
+check it yourself first — the bot's preview comment covers the first section for you.
 
 ## The bot already checked
 
+- [ ] `sources.py` fetched it: a public repository, written as GitHub does, with a release tagged `v` + its version.
 - [ ] `validate.py` passes: schema, rules, files, content, type, tests, smoke run, package.
-- [ ] Version raised (an update), id unchanged.
+- [ ] An update: version not lower than the listed one, id unchanged.
 
 ## What it is
 
 - [ ] The name, description and screenshots say truthfully what it does; the type and categories fit.
 - [ ] The README explains setup, every setting, and why it needs each permission.
-- [ ] It isn't a copy of a plugin already in the registry (improve that one instead), and its id is the author's.
+- [ ] It isn't a copy of a plugin already in the registry (improve that one instead); the id and the repository are
+      the author's.
 - [ ] The licence is fine for clubs; anything bundled (fonts, pictures, code) may be redistributed.
 
 ## What it may do
@@ -3415,9 +3604,10 @@ comment covers the first section for you.
 - [ ] `networkHosts` are the services it names — no catch-alls (`*.com`), no addresses on the club's network unless
       that's the point (a timer on the LAN).
 - [ ] Tools that change things have the right `scope`, and `consent: true` when they're public or hard to undo.
-- [ ] A new version that asks for more: the preview flags it; the reason is in the pull request.
+- [ ] A new version that asks for more: it's in the **Plugin releases waiting** issue; the reason is in the pull
+      request that approves it (`"approved"` in `plugins.json`). Compare it with the listed release.
 
-## The code (read all of it)
+## The code (read all of it, at the release)
 
 - [ ] It uses `p.fetch` for the network, not its own HTTP client or sockets (the preview's notes list these).
 - [ ] It doesn't start other programs, run code made from text, or read files outside its folder and data folder —
@@ -3464,22 +3654,29 @@ registry keep that safe, and what each layer can and can't do.
 | **Signatures** | the download | a registry package counts as **Checked** only when its minisign signature verifies with a plugin key built into the app and names exactly this plugin, version and platform; only signed plugins auto-install or auto-update |
 
 **What the app can't do**: stop a program from doing what programs can — opening its own sockets, reading files the
-user can read. Permissions like `files` and `serial` are declarations. That's why the registry reviews every plugin,
-why unreviewed plugins (from a file, a link or GitHub) say **Not checked**, and why reviewers flag code that steps
-around `p.fetch`.
+user can read. Permissions like `files` and `serial` are declarations. That's why the registry reviews every plugin
+before it's listed, why plugins from anywhere else (a file, a link or GitHub) say **Not checked**, and why reviewers
+flag code that steps around `p.fetch`.
 
 ## In the registry
 
+Like RotorHazard's community plugins, each plugin lives in its author's own public repository, and the registry
+lists it ([plugins.json](../plugins.json)). A maintainer reviews a plugin when it's first listed. After that, its
+author's releases reach clubs within about two hours with the automatic checks alone — unless a release asks for
+more, which waits for a maintainer and then for each club.
+
 | Step | Catches |
 | --- | --- |
-| `validate.py` on every pull request | malformed manifests; permissions that don't add up; programs, archives and fake pictures; secrets; scripts in SVG; code in content plugins; oversized files; ids reused or reserved |
+| `sources.py` on every release | anything but a public repository's published release: private repositories, missing releases, a tag that isn't the plugin's version, removed repositories and ids, an id another repository owns |
+| `validate.py` on every release (on the pull request that adds it, and before every publish) | malformed manifests; permissions that don't add up; programs, archives and fake pictures; secrets; scripts in SVG; code in content plugins; oversized files; ids reused or reserved; a version lower than the listed one; a listed release that changed |
 | Review notes in the preview | code that starts programs, opens its own connections, writes files, runs `eval`; websites the code mentions but doesn't declare; a version asking for more |
 | The plugin's tests and a smoke run | crashes, protocol mistakes, undeclared capabilities, refused calls |
-| Human review ([checklist](review-checklist.md)) | everything else: intent, honesty, quality |
-| CODEOWNERS | changes to a plugin need its owner's (or a maintainer's) approval; the rules, tools and workflows only the maintainers' |
-| Builds from source | Go plugins are compiled here, so the signed program is the reviewed source |
-| Signing after merge | only merged, reviewed packages are signed; the key lives in a GitHub secret no pull request can reach |
-| `removed.json` | a harmful plugin is taken out, its id retired, and apps warn clubs that have it |
+| Human review ([checklist](review-checklist.md)) | when a plugin is first listed, and for a release that asks for more: everything else — intent, honesty, quality |
+| Builds from the release's commit | the registry builds every package itself from the exact commit of the release (Go: compiled for every platform), never from a zip the author uploads, so what clubs install is source anyone can read |
+| Held releases | a release that fails the checks or can't be fetched isn't published, and clubs keep the listed version. One that asks for more permissions, API scopes or websites waits until a maintainer approves it (`"approved"` in plugins.json) — the **Plugin releases waiting** issue lists them |
+| Signing | only packages the registry built are signed; the key lives in a GitHub secret no pull request can reach |
+| `removed.json` | a harmful plugin is taken out, its id and repository retired, and apps warn clubs that have it |
+| CODEOWNERS | `plugins.json`, the rules, tools and workflows are the maintainers' |
 
 ### CI safety
 
@@ -3487,9 +3684,18 @@ around `p.fetch`.
   to pull requests from forks), so a pull request's code can't publish or sign anything.
 - `comment.yml` posts the preview with permission to comment, but never checks out or runs pull-request code: it
   only reads the text the check saved, escapes it, and comments only on the pull request that run checked.
-- `publish.yml` runs only on `main` after a merge, in the `registry` environment, with the signing key. It signs
-  only with a key listed in `sdk/keys/plugins.pub`.
-- Changes to `.github/`, `scripts/` and `sdk/` need a maintainer (CODEOWNERS).
+- `publish.yml` runs only on `main` — when `plugins.json` or the rules change, every two hours, or by hand — in
+  two jobs, because a plugin's later releases are published without a person reading them:
+  - **run** runs the plugins' own code (their tests and a heat in the stand-in app) with a read-only token and no
+    secrets, and hands on only its results;
+  - **publish** holds the write token and, in the `registry` environment, the signing key — and never runs plugin
+    code. It fetches the same releases itself, checks them without running them, builds the packages (Go with CGO
+    off and the local toolchain, which runs nothing from the plugin), and publishes a release only if **run**
+    passed that exact commit. It signs only with a key listed in `sdk/keys/plugins.pub`.
+
+  A release could still lie about its own results in **run**, but its own tests are its author's anyway; the
+  permission check that holds back a release asking for more is done by **publish** itself.
+- Changes to `plugins.json`, `.github/`, `scripts/` and `sdk/` need a maintainer (CODEOWNERS).
 
 ### The signing key
 
@@ -3517,15 +3723,17 @@ plugin on the race computer. Pick the route that fits what you have.
 
 | You have | Route |
 | --- | --- |
-| a coding agent that can run commands (Claude Code, Codex, Gemini CLI, Cursor, Copilot …) | [A. In this repository](#a-a-coding-agent-in-this-repository) — the full loop, up to a pull request |
+| a coding agent that can run commands (Claude Code, Codex, Gemini CLI, Cursor, Copilot …) | [A. In this repository](#a-a-coding-agent-in-this-repository) — the full loop, up to a release and the pull request |
 | an agent connected to fpv-race-pits over MCP (Claude Desktop, ChatGPT, Gemini …) | [B. Through the app](#b-an-agent-connected-to-fpv-race-pits) — build and test it live on the race laptop |
 | a chat window only | [C. Chat](#c-a-chat-window) — it writes the files, you run the checks |
 
 ## A. A coding agent in this repository
 
-Clone your fork, start the agent in it, and ask. It reads `AGENTS.md` (Claude Code reads it through `CLAUDE.md`),
-which walks it through: pick the type → `scripts/new-plugin.py` → write it → `scripts/devhost.py` →
-`scripts/validate.py --smoke --run-tests --package` until clean → commit → pull request.
+Clone this repository, start the agent in it, and ask. It reads `AGENTS.md` (Claude Code reads it through
+`CLAUDE.md`), which walks it through: pick the type → `scripts/new-plugin.py` (the plugin's own repository, next to
+this one) → write it → `scripts/devhost.py` → `scripts/validate.py --standalone --smoke --run-tests --package` until
+clean → commit in the plugin's repository → when you say so, a release and the pull request that adds it to
+`plugins.json`.
 
 **A prompt that works** (Claude, ChatGPT/Codex, Gemini alike):
 
@@ -3539,8 +3747,8 @@ Read AGENTS.md, then make an fpv-race-pits plugin:
 
 Use the integration template. The Discord webhook address is a secret setting. Only reach discord.com and
 discordapp.com. Put the message-building in lib.mjs with node:test tests. Run devhost.py with --race and
-validate.py with --smoke --run-tests --package until there are no errors, show me the preview, then commit on a
-new branch. Don't push.
+validate.py with --smoke --run-tests --package until there are no errors, show me the preview, then commit in the
+plugin's own repository. Don't push.
 ```
 
 More one-liners that make good plugins:
@@ -3578,8 +3786,8 @@ run_plugin_action and tell me what it did. Ask before you change any settings.
 ```
 
 The agent can't install plugins from the internet by itself, grant permissions or turn developer mode on: those
-stay with the race director. To publish what it made, copy the folder from `plugin-dev/` into `plugins/<name>/`
-here and follow route A (or [publishing](publishing.md)).
+stay with the race director. To publish what it made, copy the folder from `plugin-dev/` into its own repository
+and follow route A (or [publishing](publishing.md)).
 
 ## C. A chat window
 
@@ -3596,8 +3804,10 @@ table, CHANGELOG.md, tests) as separate code blocks with their paths, and tell m
 them. Follow docs/reference/manifest.md exactly; ask for the fewest permissions.
 ```
 
-3. Save the files, copy the SDK (`sdk/js/fpvracepits.mjs` or `sdk/python/fpvracepits.py`) next to them, and run
-   `python3 scripts/validate.py plugins/<name> --smoke --run-tests`. Paste any errors back to the model.
+3. Save the files in a folder next to your clone of this repository, copy the SDK (`sdk/js/fpvracepits.mjs` or
+   `sdk/python/fpvracepits.py`) next to them, and run, in that folder,
+   `python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests`. Paste any errors back
+   to the model. Then [publish it](publishing.md).
 
 ## Tips that make agents better at this
 

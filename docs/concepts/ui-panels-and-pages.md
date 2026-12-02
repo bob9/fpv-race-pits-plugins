@@ -62,8 +62,9 @@ send({ type: "fpvracepits:action", requestId: "r1", action: "snapshot", params: 
 | `fpvracepits:action-result` `{requestId, ok, result \| error}` | an action finished |
 
 The usual pattern: the plugin keeps state and publishes it on `plugin.<id>.<name>`; the page asks for a snapshot
-(an action) when it opens, then redraws on every event. `plugins/lap-ticker` and `templates/overlay` do exactly
-this.
+(an action) when it opens, then redraws on every event.
+[`bob9/fpv-race-pits-plugin-lap-ticker`](https://github.com/bob9/fpv-race-pits-plugin-lap-ticker) and
+`templates/overlay` do exactly this.
 
 ## Looking right
 

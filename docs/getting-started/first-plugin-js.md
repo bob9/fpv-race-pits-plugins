@@ -10,7 +10,7 @@ python3 scripts/new-plugin.py --type other --id io.github.yourname.lap-counter -
   --author "Your club" --github yourname
 ```
 
-You get `plugins/lap-counter/` with:
+You get `../lap-counter/`, next to this repository, as its own git repository:
 
 | File | What it is |
 | --- | --- |
@@ -18,6 +18,9 @@ You get `plugins/lap-counter/` with:
 | `main.mjs` | the code |
 | `fpvracepits.mjs` | the SDK, one file, no dependencies ([reference](../reference/sdk-js.md)) |
 | `README.md`, `CHANGELOG.md` | what people read in the registry |
+| `LICENSE`, `.github/workflows/check.yml` | MIT with your name, and the registry's check on every push to GitHub |
+
+The rest of this page runs in that folder: `cd ../lap-counter`.
 
 ## 2. Write it
 
@@ -61,7 +64,7 @@ racing happens ([types](../concepts/plugin-types.md)).
 ## 3. Run it without the app
 
 ```sh
-python3 scripts/devhost.py plugins/lap-counter --race --action counts
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action counts
 ```
 
 `devhost.py` is a stand-in for fpv-race-pits: it starts your plugin, plays it a pretend heat (four pilots, three
@@ -79,16 +82,16 @@ laps each), presses the button and prints everything your plugin says:
 ## 4. Check it
 
 ```sh
-python3 scripts/validate.py plugins/lap-counter --smoke
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke
 ```
 
-The same check every pull request gets. Fix anything under `error:`; `warning:` lines are worth fixing (a
+The same check the registry runs on every release. Fix anything under `error:`; `warning:` lines are worth fixing (a
 screenshot helps people choose it).
 
 ## 5. Try it in fpv-race-pits
 
 1. **Settings → Plugins → Developer mode**: turn it on.
-2. **Load a folder**: the full path of `plugins/lap-counter`. It appears as **Your development copy**.
+2. **Load a folder**: the full path of your `lap-counter` folder. It appears as **Your development copy**.
 3. Run a heat (or a practice with the simulator timer), then press **Laps today** on the plugin.
 4. Changed the code? Press **Reload**. Something wrong? Open **Logs**.
 
@@ -97,4 +100,5 @@ screenshot helps people choose it).
 - Make it show up on the stream: [panels and pages](../concepts/ui-panels-and-pages.md), or start again from the
   `overlay` template.
 - Let AI agents ask for the counts: add a `contributes.tools` entry ([AI tools](../concepts/actions-and-ai-tools.md)).
-- Publish it: [publishing](../publishing.md).
+- Publish it: push it to a public GitHub repository, publish a release tagged `v1.0.0`, and open a pull request
+  that adds it to `plugins.json` ([publishing](../publishing.md)).

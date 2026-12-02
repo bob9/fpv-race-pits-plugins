@@ -11,15 +11,19 @@ python3 scripts/new-plugin.py --type theme --id io.github.yourname.sunset --name
   --author "Your club" --github yourname --description "Warm sunset oranges on deep purple, for evening racing."
 ```
 
-You get `plugins/sunset/`:
+You get `../sunset/`, next to this repository, as its own git repository:
 
 ```
-plugins/sunset/
-  plugin.json             type "theme", contents.skins → the skin file
-  skins/sunset.json       the skin: design tokens (colours, fonts, corners, background …)
-  screenshots/preview.png what Browse plugins shows
+sunset/
+  plugin.json                   type "theme", contents.skins → the skin file
+  skins/sunset.json             the skin: design tokens (colours, fonts, corners, background …)
+  screenshots/preview.png       what Browse plugins shows
   README.md, CHANGELOG.md
+  LICENSE                       MIT, with your name
+  .github/workflows/check.yml   the registry's check, on every push to GitHub
 ```
+
+The rest of this page runs in that folder: `cd ../sunset`.
 
 ## 2. Make it yours
 
@@ -43,7 +47,7 @@ Easier still: design it in the app (**Settings → Skins → More → Duplicate 
 ## 3. A picture
 
 ```sh
-python3 scripts/make-preview.py plugins/sunset/skins/sunset.json -o plugins/sunset/screenshots/preview.png
+python3 ../fpv-race-pits-plugins/scripts/make-preview.py skins/sunset.json -o screenshots/preview.png
 ```
 
 draws a mock race screen in your colours. A real screenshot is better: in the app, **Settings → Skins → Try it**,
@@ -52,7 +56,7 @@ then take a screenshot (16:9, 1 MB or less).
 ## 4. Check it
 
 ```sh
-python3 scripts/validate.py plugins/sunset
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone
 ```
 
 It checks every token against what the app accepts, that colours are colours, that fonts exist, and that the
@@ -60,11 +64,12 @@ folder carries no code.
 
 ## 5. Try it in the app
 
-**Settings → Plugins → Developer mode → Load a folder** → `plugins/sunset`. Turn it on: the skin appears in
+**Settings → Plugins → Developer mode → Load a folder** → your `sunset` folder. Turn it on: the skin appears in
 **Settings → Skins** (nothing changes until you press **Try it** or **Apply**). Turn the plugin off and the skin
 goes again.
 
 ## 6. Publish
 
-Commit, push to your fork and open a pull request ([publishing](../publishing.md)). The bot comments with how it will
+Commit, push it to a public GitHub repository, and publish a release tagged `v1.0.0`. Then open a pull request here
+that adds `"yourname/sunset"` to `plugins.json` ([publishing](../publishing.md)). The bot comments with how it will
 look in Browse plugins.

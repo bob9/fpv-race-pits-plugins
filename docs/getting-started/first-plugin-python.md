@@ -11,9 +11,10 @@ python3 scripts/new-plugin.py --type automation --id io.github.yourname.lap-coun
   --author "Your club" --github yourname
 ```
 
-The `automation` template is Python. You get `plugins/lap-counter/` with `plugin.json`, `main.py`,
-`fpvracepits.py` (the SDK, [reference](../reference/sdk-python.md)), a `tally.py` with its `tests/`, a README and a
-CHANGELOG. For this walk-through, delete `tally.py` and `tests/`.
+The `automation` template is Python. You get `../lap-counter/`, next to this repository, as its own git
+repository: `plugin.json`, `main.py`, `fpvracepits.py` (the SDK, [reference](../reference/sdk-python.md)), a
+`tally.py` with its `tests/`, a README, a CHANGELOG, a `LICENSE` and the registry's check for GitHub. For this
+walk-through, delete `tally.py` and `tests/`. The rest of this page runs in that folder: `cd ../lap-counter`.
 
 ## 2. Write it
 
@@ -63,7 +64,7 @@ and delete its `settings`. (`print()` is fine: the SDK sends it to the plugin's 
 ## 3. Run it without the app
 
 ```sh
-python3 scripts/devhost.py plugins/lap-counter --race --action counts
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action counts
 ```
 
 The stand-in app plays a pretend heat and presses your button; the last line is your answer:
@@ -72,17 +73,20 @@ The stand-in app plays a pretend heat and presses your button; the last line is 
 ## 4. Check it
 
 ```sh
-python3 scripts/validate.py plugins/lap-counter --smoke --run-tests
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 ```
 
 ## 5. Try it in fpv-race-pits
 
-**Settings → Plugins → Developer mode** → **Load a folder** → the full path of `plugins/lap-counter`. Race a heat,
-then press **Laps today**. **Reload** after a change; **Logs** when something's wrong.
+**Settings → Plugins → Developer mode** → **Load a folder** → the full path of your `lap-counter` folder. Race a
+heat, then press **Laps today**. **Reload** after a change; **Logs** when something's wrong.
 
 ## Good to know
 
 - Handlers run one event at a time, in order; requests from the app (actions) each get their own thread, so keep
   shared data behind a `threading.Lock` when both touch it (the automation template shows how).
 - Its own folder for files is `p.init["plugin"]["dataDir"]` (ask for the `files` permission).
-- Tests: put `test_*.py` in `tests/`; CI runs `python3 -m unittest discover -s tests` in the plugin folder.
+- Tests: put `test_*.py` in `tests/`; the registry runs `python3 -m unittest discover -s tests` in the plugin
+  folder.
+- Publish it: push it to a public GitHub repository, publish a release tagged `v1.0.0`, and open a pull request
+  that adds it to `plugins.json` ([publishing](../publishing.md)).

@@ -3,7 +3,7 @@
 The timer capability: fpv-race-pits connects to it, tells it which frequencies are on track (one per seat), starts
 and stops detection, and gets a timer.detection for every gate pass. This one invents passes so you can practise;
 replace the thread in start_detection with reads from your hardware (serial: ask for the "serial" permission).
-Try it without the app:  python3 scripts/devhost.py templates/timer --timer 5 --settings '{"minLapSeconds": 1, "maxLapSeconds": 2}'
+Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --timer 5 --settings '{"minLapSeconds": 1, "maxLapSeconds": 2}'
 """
 
 import random
