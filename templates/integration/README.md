@@ -25,10 +25,12 @@ to). A template for an [fpv-race-pits](https://fpv-race-pits.com) integration pl
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-node --test templates/integration/test/
-python3 scripts/devhost.py templates/integration --race --settings '{"apiKey": "test"}'          # refuses to go online
-python3 scripts/devhost.py templates/integration --action test --settings '{"apiKey": "…"}' --allow-network
+node --test test/
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --settings '{"apiKey": "test"}'   # refuses to go online
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action test --settings '{"apiKey": "…"}' --allow-network
 ```
 
 ## Changes

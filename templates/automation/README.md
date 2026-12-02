@@ -24,9 +24,11 @@ that happens by itself when racing does. (Replace this with what yours does.)
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-cd templates/automation && python3 -m unittest discover -s tests && cd -
-python3 scripts/devhost.py templates/automation --race --action tally
+python3 -m unittest discover -s tests
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action tally
 ```
 
 ## Changes

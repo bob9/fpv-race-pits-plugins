@@ -3,6 +3,12 @@ contact_links:
   - name: Problem with fpv-race-pits itself (not a plugin)
     url: https://fpv-race-pits.com
     about: The app's own help, and how to reach the fpv-race-pits team.
+  - name: Problem with one plugin? Ask its authors first
+    url: https://github.com/bob9/fpv-race-pits-plugins#in-the-registry
+    about: Every plugin lives in its own GitHub repository (its Source link), where its authors fix it. If they don't answer, use the Problem with a plugin form.
   - name: How to make a plugin
     url: https://github.com/bob9/fpv-race-pits-plugins/tree/main/docs
     about: The docs — getting started in five minutes, a guide per plugin type, and the reference.
+  - name: Add your plugin to the registry
+    url: https://github.com/bob9/fpv-race-pits-plugins/blob/main/docs/publishing.md
+    about: Publish a release in your plugin's own repository, then open a pull request that adds it to plugins.json.

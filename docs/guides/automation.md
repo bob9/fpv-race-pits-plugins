@@ -2,7 +2,7 @@
 
 An automation does something by itself when racing happens: log every lap to a spreadsheet, announce a pilot's
 50th lap, back up results after each heat, light the gate LEDs for the leader, answer a webhook. Examples:
-[`plugins/race-log`](../../plugins/race-log) (a CSV of every lap) and [`templates/automation`](../../templates/automation)
+[`bob9/fpv-race-pits-plugin-race-log`](https://github.com/bob9/fpv-race-pits-plugin-race-log) (a CSV of every lap) and [`templates/automation`](../../templates/automation)
 (a tally saved in its own folder, with milestones).
 
 ## The shape
@@ -69,8 +69,10 @@ p.handle("webhook.checkin", async ({ method, headers, query, body }) => {
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-cd plugins/my-automation && python3 -m unittest discover -s tests && cd -
-python3 scripts/devhost.py plugins/my-automation --race --action tally
-python3 scripts/devhost.py plugins/my-automation --webhook checkin='{"pilot": "Zippy"}'
+python3 -m unittest discover -s tests
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action tally
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --webhook checkin='{"pilot": "Zippy"}'
 ```

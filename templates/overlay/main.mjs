@@ -3,7 +3,7 @@
 // Listens to race.lap and race.state, keeps the last lap of the heat, and shares it two ways:
 //   - on plugin.<id>.last-lap, which its panel (ui/index.html) shows, sandboxed, on the stream;
 //   - as the data feed "last-lap" (contributes.feeds), which custom screens can bind to.
-// Try it without the app:  python3 scripts/devhost.py templates/overlay --race --action current
+// Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action current
 import { Plugin } from "./fpvracepits.mjs";
 import { toLastLap, startsNewHeat } from "./lib.mjs";
 

@@ -2,7 +2,7 @@
 
 An overlay shows something live: a panel on the operator screen or the stream, a page in the app, a data feed custom
 screens can bind to, or a scene for OBS. Usually it's a little code that listens to the race plus an HTML page.
-Examples: [`plugins/lap-ticker`](../../plugins/lap-ticker) (an operator panel) and
+Examples: [`bob9/fpv-race-pits-plugin-lap-ticker`](https://github.com/bob9/fpv-race-pits-plugin-lap-ticker) (an operator panel) and
 [`templates/overlay`](../../templates/overlay) (a stream panel and a feed).
 
 (Only screens made in the designer, no code? That's a [scene pack](scene.md) — or an overlay with
@@ -11,7 +11,7 @@ Examples: [`plugins/lap-ticker`](../../plugins/lap-ticker) (an operator panel) a
 ## The folder
 
 ```
-plugins/<name>/
+your-plugin/
   plugin.json
   main.mjs          listens to events, keeps state, publishes it
   lib.mjs           the logic, without I/O, so it can be tested
@@ -70,10 +70,12 @@ are that pattern in 100 lines; [panels and pages](../concepts/ui-panels-and-page
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-node --test plugins/last-lap/test/
-python3 scripts/devhost.py plugins/last-lap --race --action current
-python3 scripts/validate.py plugins/last-lap --smoke --run-tests
+node --test test/
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action current
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 ```
 
 Open `ui/index.html` straight in a browser to work on the layout (it shows its fallbacks), then load the plugin in

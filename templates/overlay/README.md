@@ -25,9 +25,11 @@ None. It only listens to laps and race state, and shows them.
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-python3 scripts/devhost.py templates/overlay --race --action current   # a simulated heat, no app needed
-node --test templates/overlay/test/                                    # its tests
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action current   # a simulated heat, no app needed
+node --test test/                                                                 # its tests
 ```
 
 In the app: **Settings → Plugins → Developer mode → Load a folder**, then open the panel.

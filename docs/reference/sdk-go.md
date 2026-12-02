@@ -5,12 +5,15 @@ Module `github.com/bob9/fpv-race-pits-plugins/sdk/go` ([source](../../sdk/go)), 
 over a stream) and `framering` (shared-memory video frames for video processors). Examples: `sdk/go/examples/`
 (`lap-logger`, `fake-timer`, `sync-demo` for all of 1.2).
 
-In this registry, point `go.mod` at the repository's copy so CI builds exactly what reviewers read:
+Your plugin depends on it like any module. In your plugin's folder:
 
+```sh
+go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main
 ```
-require github.com/bob9/fpv-race-pits-plugins/sdk/go v0.0.0
-replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go
-```
+
+That writes the SDK's version (the commit on `main`) into `go.mod`, and its checksums into `go.sum`; commit both, so
+the registry builds your release with exactly that SDK. Run it again to move to a newer SDK. Keep `go 1.24` in
+`go.mod`: the registry builds with Go 1.24.
 
 ```go
 p := fpvracepits.New()
@@ -72,5 +75,5 @@ or the standard `log` package (stderr).
 ## Building
 
 The registry builds Go plugins itself (`CGO_ENABLED=0`, `-trimpath`) for `darwin-arm64`, `darwin-amd64`,
-`windows-amd64`, `linux-amd64` and `linux-arm64`, into `bin/<name>` (`bin/<name>.exe` on Windows) — never commit
-`bin/`. Locally: `go build -o bin/<name> .`, or let `scripts/devhost.py` build it.
+`windows-amd64`, `linux-amd64` and `linux-arm64`, into `bin/<name>` (`bin/<name>.exe` on Windows), from your
+release's source — never commit `bin/`. Locally: `go build -o bin/<name> .`, or let `scripts/devhost.py` build it.

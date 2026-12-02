@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds packages/ and registry.json from plugins/*. CI runs it when a pull request is merged; you don't need to.
+"""Builds packages/ and registry.json from the plugins sources.py fetched into plugins/. CI runs it; you don't need to.
 
   python3 scripts/build-registry.py            # build packages, write registry.json and the README table
   python3 scripts/build-registry.py --check    # exit 1 if registry.json or packages/ would change (nothing written)
@@ -54,15 +54,90 @@ def signed_artifacts(pkg_dir: str, raw_packages: str, pid: str, version: str, zi
     return {"signedBy": sorted(keys)[0], "artifacts": artifacts}
 
 
-def build(out_root: str, log=print) -> Dict[str, Any]:
+def _widened(old: Dict[str, Any], mf: Dict[str, Any]) -> List[str]:
+    """What a new version asks for that the listed one didn't."""
+    more = sorted(set(mf.get("permissions") or []) - set(old.get("permissions") or []))
+    more += [f"api:{x}" for x in sorted(set(mf.get("apiScopes") or []) - set(old.get("apiScopes") or []))]
+    more += [f"website {h}" for h in sorted(set(mf.get("networkHosts") or []) - set(old.get("networkHosts") or []))]
+    return more
+
+
+def _package_files(e: Dict[str, Any], raw_packages: str) -> List[str]:
+    """The files in packages/ a listed entry downloads (so a kept entry keeps them)."""
+    urls = [e.get("downloadUrl")] + [a.get("url") for a in (e.get("artifacts") or {}).values()]
+    out = [u[len(raw_packages):] for u in urls if u and u.startswith(raw_packages)]
+    out += [a["minisig"] for a in (e.get("artifacts") or {}).values() if a.get("minisig") and "/" not in a["minisig"]]
+    return out
+
+
+def build(out_root: str, log=print, report: Optional[Dict[str, Any]] = None,
+          ran: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """registry.json for the plugins in plugins/ (fetched by sources.py from their own repositories).
+
+    A plugin whose new release can't be listed — it failed the checks (report: validate.py --json), it couldn't be
+    fetched, or it asks for more than the listed version and plugins.json doesn't approve that version — keeps
+    its listed version and package; held() says why. A plugin no longer in plugins.json is dropped.
+
+    ran: the results of the job that ran the plugins' code (validate.py --run-tests --smoke --json), when this one
+    didn't. A release is only published if that job passed it at the same commit."""
     pkg_dir = os.path.join(out_root, "packages")
     os.makedirs(pkg_dir, exist_ok=True)
     raw_packages = L.RAW + "packages/"
     trusted = L.trusted_key_ids()
     entries: List[Dict[str, Any]] = []
     keep = set()
+    srcs = L.sources()
+    prev: Dict[str, Dict[str, Any]] = {}
+    try:
+        prev = {e["id"]: e for e in L.load_json(os.path.join(L.ROOT, "registry.json")).get("plugins", [])}
+    except Exception:
+        pass
+    failed_checks = {os.path.basename(p["folder"]): p for p in (report or {}).get("plugins", []) if not p.get("ok")}
+    listed = {}
+    if srcs:
+        import sources as S
+        listed = {x["repo"].lower(): x for x in S.entries()}
+    HELD.clear()
+
+    def hold(pid: str, repo: str, why: str) -> None:
+        old = prev.get(pid)
+        HELD.append({"id": pid, "repo": repo, "why": why, "kept": old.get("version") if old else None})
+        if old:
+            entries.append(old)
+            files = _package_files(old, raw_packages)
+            keep.update(files)
+            for f in files:
+                if not os.path.isfile(os.path.join(pkg_dir, f)):
+                    log(f"WARNING: {pid} {old['version']} is kept, but packages/{f} is missing: clubs can't download it")
+        log(f"{pid}: {why}" + (f" — keeping {old['version']}" if old else " — not listed"))
+
     for folder in L.plugin_folders():
+        name = os.path.basename(folder)
+        src = srcs.get(name)
+        if srcs and not src:
+            continue  # not from plugins.json
         mf = L.load_json(os.path.join(folder, "plugin.json"))
+        old = prev.get(mf["id"])
+        if name in failed_checks:
+            hold(mf["id"], src["repo"] if src else "", f"{mf['version']} didn't pass the checks: "
+                 + "; ".join(e.splitlines()[0] for e in failed_checks[name].get("errors", [])[:3]))
+            continue
+        if ran is not None and src:
+            r = next((p for p in ran.get("plugins", []) if p.get("id") == mf["id"]), None)
+            if not r or (r.get("listing") or {}).get("commit") != src["commit"]:
+                hold(mf["id"], src["repo"], f"{mf['version']}: its tests and trial heat ran on another release; it goes out on the next run")
+                continue
+            if not r.get("ok"):
+                hold(mf["id"], src["repo"], f"{mf['version']} didn't pass its tests or trial heat: "
+                     + "; ".join(e.splitlines()[0] for e in r.get("errors", [])[:3]))
+                continue
+        if src and old and old.get("version") != mf["version"]:
+            more = _widened(old, mf)
+            approved = str((listed.get(src["repo"].lower()) or {}).get("approved") or "").lstrip("v")
+            if more and approved != mf["version"]:
+                hold(mf["id"], src["repo"], f"{mf['version']} asks for more ({', '.join(more)}): approve it with "
+                     f"\"approved\": \"{mf['version']}\" on its line in plugins.json")
+                continue
         e = L.listing(folder, mf)
         if L.is_go_plugin(folder, mf):
             zips = L.build_go_packages(folder, mf, pkg_dir, L.PLATFORMS, log=lambda s: log("  " + s))
@@ -101,14 +176,22 @@ def build(out_root: str, log=print) -> Dict[str, Any]:
         entries.append(e)
         log(f"{mf['id']} {mf['version']}: {', '.join(os.path.basename(z) for z in zips.values())}"
             f"{' (signed)' if signed else ''}")
+    if srcs:  # couldn't be fetched at all: keep what's listed
+        got = {x["repo"].lower() for x in srcs.values()}
+        failed = L.load_json(os.path.join(L.ROOT, "plugins", ".sources.json")).get("failed", [])
+        for f in failed:
+            for pid, old in prev.items():
+                if (old.get("repo") or "").lower() == f["repo"].lower() and f["repo"].lower() not in got:
+                    hold(pid, f["repo"], f"couldn't be fetched: {f['error']}")
     for f in sorted(os.listdir(pkg_dir)):
         if f not in keep and (f.endswith(".zip") or f.endswith(".minisig")):
             os.remove(os.path.join(pkg_dir, f))
             log(f"removed old {f}")
     entries.sort(key=lambda e: e["id"])
     return {
-        "$comment": "The fpv-race-pits plugin registry. Built by scripts/build-registry.py from plugins/* when a pull "
-                    "request is merged: don't edit by hand. Format: docs/reference/registry.md.",
+        "$comment": "The fpv-race-pits plugin registry. Built by scripts/build-registry.py from the repositories in "
+                    "plugins.json (each plugin's latest release), when plugins.json changes and every two hours: don't "
+                    "edit by hand. Format: docs/reference/registry.md.",
         "schemaVersion": SCHEMA_VERSION,
         "repository": L.REPO_URL,
         "types": [{"id": t, "name": d["name"], "description": d["description"], "code": d["code"]} for t, d in L.TYPES.items()],
@@ -116,6 +199,20 @@ def build(out_root: str, log=print) -> Dict[str, Any]:
         "removed": sorted(L.removed(), key=lambda r: r["id"]),
         "plugins": entries,
     }
+
+
+HELD: List[Dict[str, Any]] = []  # the last build's plugins that kept their listed version, and why
+
+
+def held_markdown() -> str:
+    """The held-back releases, for the maintainers' issue."""
+    if not HELD:
+        return ""
+    rows = ["Some plugin releases weren't published. The version clubs have stays listed until this is sorted out.", "",
+            "| Plugin | Repository | Why | Listed |", "| --- | --- | --- | --- |"]
+    for h in HELD:
+        rows.append(f"| `{h['id']}` | [{h['repo']}](https://github.com/{h['repo']}) | {h['why'].replace('|', '/')} | {h['kept'] or '—'} |")
+    return "\n".join(rows) + "\n"
 
 
 def _max_protocol(a: Optional[str], b: str) -> str:
@@ -133,9 +230,9 @@ def readme_table(registry: Dict[str, Any]) -> str:
     types = {t["id"]: t["name"] for t in registry["types"]}
     rows = ["| Plugin | Type | What it does |", "| --- | --- | --- |"]
     for e in registry["plugins"]:
-        folder = e["sourceUrl"].split("/tree/main/")[-1]
+        link = e["sourceUrl"] if e.get("repo") else e["sourceUrl"].split("/tree/main/")[-1]
         desc = e["description"].replace("|", "\\|")
-        rows.append(f"| [**{e['name']}**]({folder}) | {types.get(e['type'], e['type'])} | {desc} |")
+        rows.append(f"| [**{e['name']}**]({link}) | {types.get(e['type'], e['type'])} | {desc} |")
     return "\n".join(rows)
 
 
@@ -154,12 +251,19 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="only report whether anything would change")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--report", metavar="FILE", help="validate.py --json results: plugins that failed keep their listed version")
+    ap.add_argument("--ran", metavar="FILE", help="results of the job that ran the plugins' code: publish only what it passed, at the same commit")
+    ap.add_argument("--held", metavar="FILE", help="write the releases that weren't published, and why (markdown)")
     args = ap.parse_args(argv)
     log = (lambda s: None) if args.quiet else (lambda s: print(s, file=sys.stderr))
+    report = L.load_json(args.report) if args.report else None
+    ran = L.load_json(args.ran) if args.ran else None
     if not args.check:
-        reg = build(L.ROOT, log)
+        reg = build(L.ROOT, log, report, ran)
         write_outputs(L.ROOT, reg)
         log(f"registry.json: {len(reg['plugins'])} plugins")
+        if args.held:
+            L.write_text(args.held, held_markdown())
         return 0
     tmp = tempfile.mkdtemp(prefix="frp-registry-")
     try:
@@ -171,7 +275,7 @@ def main(argv=None) -> int:
                 if f.endswith(".minisig"):
                     shutil.copy(os.path.join(src_pkg, f), os.path.join(tmp, "packages", f))
         shutil.copy(os.path.join(L.ROOT, "README.md"), os.path.join(tmp, "README.md"))
-        reg = build(tmp, lambda s: None)
+        reg = build(tmp, lambda s: None, report, ran)
         write_outputs(tmp, reg)
         changed = []
         for f in ("registry.json", "README.md"):

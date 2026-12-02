@@ -20,8 +20,8 @@ ask about every one, and clubs trust plugins that ask for little.
 | `store.write` | reserved; no write calls yet | — |
 
 **"Declared"** means the app shows it and the reviewer checks it, but can't stop a program from doing it — a plugin
-is a program on the club's computer. That's why every plugin in this registry is reviewed, and why plugins from
-anywhere else install as **Not checked**.
+is a program on the club's computer. That's why every plugin in this registry is reviewed before it's listed
+(and again when a release asks for more), and why plugins from anywhere else install as **Not checked**.
 
 ## Websites: `networkHosts`
 
@@ -60,8 +60,10 @@ Each installed plugin says where it came from:
 | **Not checked** | installed from a file, a link or GitHub — or an unsigned package |
 | **Your development copy** | loaded from a folder in developer mode |
 
-Every plugin merged here is reviewed, and the registry signs its package with the fpv-race-pits plugin key; the app
-checks the signature (and that it's for exactly this plugin, version and computer) before calling it **Checked**.
+Every plugin listed here was reviewed before it was listed, every release passes the registry's checks, and the
+registry builds its package from the release's public source and signs it with the fpv-race-pits plugin key; the
+app checks the signature (and that it's for exactly this plugin, version and computer) before calling it
+**Checked**.
 
 ## Approval
 

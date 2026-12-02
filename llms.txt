@@ -1,10 +1,12 @@
 # fpv-race-pits plugins
 
-> The public plugin registry for fpv-race-pits, an FPV drone race-day app. A plugin is a folder in plugins/<name>/
-> with a plugin.json; merged plugins appear in every app's Settings → Plugins → Browse plugins. Types: theme and
+> The public plugin registry for fpv-race-pits, an FPV drone race-day app. A plugin is its own public GitHub
+> repository with a plugin.json at the top; plugins.json here lists them, and the registry publishes each one's latest
+> release (checked, built from source and signed) to every app's Settings → Plugins → Browse plugins. Types: theme and
 > scene (content only, no code), overlay, integration, timer, voice, ai-tool, automation, other. Plugins talk to the
 > app over JSON-RPC 2.0 on stdin/stdout; SDKs for Node.js, Python and Go. Every check runs with plain Python 3:
-> scripts/new-plugin.py (scaffold), scripts/devhost.py (run without the app), scripts/validate.py (what CI runs).
+> scripts/new-plugin.py (scaffold a plugin repository), scripts/devhost.py (run without the app),
+> scripts/validate.py (the registry's check).
 
 Agents: start with AGENTS.md. All of the documents below, in one file: https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/llms-full.txt
 
@@ -49,12 +51,12 @@ Agents: start with AGENTS.md. All of the documents below, in one file: https://r
 - [Python SDK](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/sdk-python.md): sdk/python/fpvracepits.py
 - [Go SDK](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/sdk-go.md): github.com/bob9/fpv-race-pits-plugins/sdk/go
 - [registry.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/registry.md): what the app reads, signatures, packages
-- [The tools](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/tools.md): validate.py, devhost.py, new-plugin.py, make-preview.py, Makefile
+- [The tools](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/reference/tools.md): validate.py, devhost.py, new-plugin.py, make-preview.py, sources.py, Makefile
 
 ## Ship it
 
 - [Testing](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/testing.md): unit tests, the stand-in app, developer mode, the app's MCP tools
-- [Publishing](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/publishing.md): the pull request, review, updates, removal
+- [Publishing](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/publishing.md): your own repository, a release, the one-line pull request, updates, approval, removal
 - [Review checklist](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/review-checklist.md): what reviewers check
 - [Security model](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/security.md): what keeps plugins safe
 - [Build with AI](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/build-with-ai.md): prompts for Claude, ChatGPT and Gemini
@@ -65,6 +67,6 @@ Agents: start with AGENTS.md. All of the documents below, in one file: https://r
 - [categories.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/categories.json): the categories
 - [registry.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/registry.json): the live registry
 - [Templates](https://github.com/bob9/fpv-race-pits-plugins/tree/main/templates): one valid starting point per type
-- [Plugins](https://github.com/bob9/fpv-race-pits-plugins/tree/main/plugins): real plugins to learn from
+- [plugins.json](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/plugins.json): the listed plugins, one GitHub repository each — real plugins to learn from
 - [Using plugins](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/using-plugins.md): for race directors
-- [For maintainers](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/maintainers.md): keys, secrets, review, removal
+- [For maintainers](https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/docs/maintainers.md): keys, secrets, review, approving releases, removal

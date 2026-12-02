@@ -4,9 +4,11 @@ The plugin registry for [fpv-race-pits](https://fpv-race-pits.com), the FPV race
 screen, the stream and the club website. Plugins add what a club needs that the app doesn't do yet — a new look,
 stream screens, another timer, a Discord bot, a link to a national body, tools for AI agents.
 
-**Anyone can add one.** Send a pull request with your plugin's folder; a bot checks it and shows how it will look;
-a maintainer reviews it; when it's merged, it appears in every fpv-race-pits under **Settings → Plugins → Browse
-plugins**. Plugins only do what the club allows, and themes and scene packs run no code at all.
+**Anyone can add one.** Put your plugin in its own public GitHub repository, publish a release, and send a pull
+request that adds one line to [`plugins.json`](plugins.json); a bot checks it and shows how it will look; a
+maintainer reviews it; when it's merged, it appears in every fpv-race-pits under **Settings → Plugins → Browse
+plugins**. After that, each release you publish reaches clubs by itself. Plugins only do what the club allows, and
+themes and scene packs run no code at all.
 
 ## Make a plugin
 
@@ -18,12 +20,15 @@ plugins**. Plugins only do what the club allows, and themes and scene packs run 
 | **Everything** | [the docs](docs/README.md) · [plugin.json](docs/reference/manifest.md) · [protocol](docs/PROTOCOL.md) · SDKs for [JavaScript](docs/reference/sdk-js.md), [Python](docs/reference/sdk-python.md), [Go](docs/reference/sdk-go.md) |
 
 ```sh
-python3 scripts/new-plugin.py --type overlay --id com.yourclub.lap-board --name "Lap board" --github you   # from a template
-python3 scripts/devhost.py plugins/lap-board --race                                                       # run it, no app needed
-python3 scripts/validate.py plugins/lap-board --smoke --run-tests                                        # the check CI runs
+git clone https://github.com/bob9/fpv-race-pits-plugins && cd fpv-race-pits-plugins
+python3 scripts/new-plugin.py --type overlay --id com.yourclub.lap-board --name "Lap board" --github you   # ../lap-board/, its own repo
+cd ../lap-board
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race                                  # run it, no app needed
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests       # the check the registry runs
 ```
 
-Then [open a pull request](docs/publishing.md). Nothing to install: the tools are plain Python 3.
+Then put it on GitHub, publish a release tagged `v1.0.0`, and [open a pull request](docs/publishing.md) that adds
+`"you/lap-board"` to `plugins.json`. Nothing to install: the tools are plain Python 3.
 
 ## Plugin types
 
@@ -45,20 +50,24 @@ Each has a template in [`templates/`](templates) and a format: [plugin types](do
 <!-- registry:start -->
 | Plugin | Type | What it does |
 | --- | --- | --- |
-| [**Carbon**](plugins/carbon-theme) | Theme | A carbon-fibre look for race night: graphite panels, a signal-orange accent and crisp white numbers on the stream and the big screen. |
-| [**Finals screens**](plugins/finals-screens) | Scene pack | Three stream screens for finals night: the race over the pilot cameras, the bracket between heats, and the podium. |
-| [**Lap ticker**](plugins/lap-ticker) | Overlay or widget | A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel. |
-| [**Race log (CSV)**](plugins/race-log) | Automation | Writes every lap to a spreadsheet-friendly CSV file in the plugin's data folder. A small Python example. |
-| [**Race stats for AI agents**](plugins/race-stats) | AI tool | Gives AI agents tools to answer questions about today's racing: the fastest laps, one pilot's day, and who flies the most consistent laps. |
+| [**Carbon**](https://github.com/bob9/fpv-race-pits-plugin-carbon-theme/tree/v1.0.0) | Theme | A carbon-fibre look for race night: graphite panels, a signal-orange accent and crisp white numbers on the stream and the big screen. |
+| [**Finals screens**](https://github.com/bob9/fpv-race-pits-plugin-finals-screens/tree/v1.0.0) | Scene pack | Three stream screens for finals night: the race over the pilot cameras, the bracket between heats, and the podium. |
+| [**Lap ticker**](https://github.com/bob9/fpv-race-pits-plugin-lap-ticker/tree/v1.0.1) | Overlay or widget | A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel. |
+| [**Race log (CSV)**](https://github.com/bob9/fpv-race-pits-plugin-race-log/tree/v1.0.1) | Automation | Writes every lap to a spreadsheet-friendly CSV file in the plugin's data folder. A small Python example. |
+| [**Race stats for AI agents**](https://github.com/bob9/fpv-race-pits-plugin-race-stats/tree/v1.0.0) | AI tool | Gives AI agents tools to answer questions about today's racing: the fastest laps, one pilot's day, and who flies the most consistent laps. |
 <!-- registry:end -->
 
 Browse them with search and filters at [docs/browse](docs/browse/index.html) (on GitHub Pages), or in the app.
 
 ## How it works
 
-- [`plugins/`](plugins) — every plugin's source, one folder each, owned by its authors ([CODEOWNERS](.github/CODEOWNERS)).
-- [`registry.json`](registry.json) and [`packages/`](packages) — built and signed when a pull request is merged;
-  fpv-race-pits reads `registry.json` ([format](docs/reference/registry.md)).
+- [`plugins.json`](plugins.json) — the list: one public GitHub repository per plugin, owned by its authors. The code
+  lives there, not here.
+- [`registry.json`](registry.json) and [`packages/`](packages) — built from each plugin's latest release when
+  `plugins.json` changes and every two hours: the registry checks the release, builds the package from its source
+  and signs it. A release that fails the checks, or asks for more permissions until a maintainer approves it,
+  waits; clubs keep the version that's listed. fpv-race-pits reads `registry.json`
+  ([format](docs/reference/registry.md)).
 - [`categories.json`](categories.json), [`removed.json`](removed.json) — the categories Browse filters by, and
   plugins taken out.
 - [`scripts/`](scripts) — the tools ([reference](docs/reference/tools.md)); [`sdk/`](sdk) — the SDKs.
@@ -66,4 +75,4 @@ Browse them with search and filters at [docs/browse](docs/browse/index.html) (on
 
 ## Licence
 
-[MIT](LICENSE), unless a plugin's own folder says otherwise.
+This repository: [MIT](LICENSE). Each plugin has its own licence, in its own repository.

@@ -2,7 +2,7 @@
 //
 // Sends every confirmed heat's results to a results website. It reaches the internet only through fpv-race-pits
 // (p.fetch), only to the host in plugin.json networkHosts, and keeps the API key in a secret setting.
-// Try it without the app:  python3 scripts/devhost.py templates/integration --race --action test
+// Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action test
 import { Plugin } from "./fpvracepits.mjs";
 import { API, toPayload, problemFor } from "./lib.mjs";
 

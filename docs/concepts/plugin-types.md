@@ -39,18 +39,19 @@ licence — no scripts, web pages or SVG. That is what makes it safe to install 
 
 ## The folder for each type
 
-Every plugin lives in `plugins/<name>/`, where `<name>` is the last part of its id (`com.yourclub.lap-board` →
-`plugins/lap-board/`; the full id when that's taken). Every folder has:
+Every plugin lives in its own GitHub repository, with `plugin.json` at the top (or in a folder that its line in
+`plugins.json` names). `new-plugin.py` makes it in a folder named after the last part of its id
+(`com.yourclub.lap-board` → `lap-board/`). Every plugin has:
 
 | File | Required | What it is |
 | --- | --- | --- |
 | `plugin.json` | yes | the manifest ([reference](../reference/manifest.md)) |
 | `README.md` | yes | what it does, how to set it up, why it needs each permission |
 | `CHANGELOG.md` | recommended | `## 1.2.0` sections, newest first; the newest shows as "What's new" in the app |
-| `LICENSE` | when not MIT | the licence text (MIT plugins are covered by the repository's licence) |
+| `LICENSE` | when not MIT; recommended for MIT | the licence text (`new-plugin.py` adds MIT with your name) |
 | `screenshots/` | themes and scene packs: yes; others: recommended | png, jpg or webp, 1 MB or less each, 16:9 |
 | `icon.png` / `icon.svg` | optional | square, 256 KB or less |
-| `test/` or `tests/` | recommended for code | run by CI on every pull request |
+| `test/` or `tests/` | recommended for code | run by the registry on every release |
 
 Then, by type:
 
@@ -96,9 +97,9 @@ The registry runs plugins the same way on every club's computer, so code plugins
 | Go | `{"default": "bin/<name>", "windows": "bin/<name>.exe"}` + `go.mod` | nothing: the registry builds a program for each computer |
 
 No `npm install` or `pip install` happens on the club's computer: use the language's standard library and the SDK.
-If you really need a library, bundle it into one reviewed file (and keep its source in the folder), or use Go. A
-compiled file you didn't build here must be listed in `bundledBinaries` with where it was built from, and a reviewer
-checks it.
+If you really need a library, bundle it into one reviewed file (and keep its source in the repository), or use Go.
+A compiled file the registry doesn't build from source must be listed in `bundledBinaries` with where it was built
+from, and a reviewer checks it.
 
 ## URL scenes (scene sources)
 

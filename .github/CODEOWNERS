@@ -10,10 +10,5 @@
 /categories.json                @bob9
 /removed.json                   @bob9
 
-# Plugins: their authors, plus the maintainers. One line per plugin folder; scripts/new-plugin.py adds yours.
-# Authors review changes other people propose to their plugin, and update it by pull request themselves.
-/plugins/lap-ticker/            @bob9
-/plugins/race-log/              @bob9
-/plugins/carbon-theme/          @bob9
-/plugins/finals-screens/        @bob9
-/plugins/race-stats/            @bob9
+# The list of plugins (each lives in its own repository, owned by its authors there).
+/plugins.json                   @bob9

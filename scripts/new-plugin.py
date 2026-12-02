@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Starts a new plugin from a template: copies templates/<type>/ to plugins/<name>/, fills in its id, name,
-author and description, copies the current SDK, and adds you to .github/CODEOWNERS for it.
+"""Starts a new plugin from a template, as its own repository: copies templates/<type>/ to ../<name>/ (next to this
+checkout), fills in its id, name, author and description, copies the current SDK, adds a LICENSE and the
+registry's check as a GitHub workflow, and makes it a git repository.
 
   python3 scripts/new-plugin.py --type overlay --id com.myclub.lap-board --name "Lap board" --author "My Club" --github my-github-name
   python3 scripts/new-plugin.py --type theme --id io.github.alice.neon --name "Neon" --github alice --description "…"
   python3 scripts/new-plugin.py --list
 
-Then edit the files, and check it:  python3 scripts/validate.py plugins/<name> --smoke
+Then edit the files, and check it:  python3 scripts/validate.py ../<name> --smoke
 Types: theme, scene (content only: no code), overlay, integration, timer, voice, ai-tool, automation, other.
 """
 from __future__ import annotations
@@ -20,6 +21,23 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import frplib as L  # noqa: E402
+
+CHECK_WORKFLOW = """# Checks this plugin the way the fpv-race-pits plugin registry does: plugin.json, the files, its tests and a run
+# in a stand-in app. The registry runs the same check on every release before clubs see it.
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: bob9/fpv-race-pits-plugins@main
+        with: { path: . }
+"""
 
 TEXT_EXT = {".json", ".md", ".mjs", ".js", ".py", ".html", ".frpview", ".txt", ".go", ".mod"}
 
@@ -36,8 +54,9 @@ def main(argv=None) -> int:
     ap.add_argument("--name", help="what the app shows, 40 characters or fewer")
     ap.add_argument("--author", default="", help="you or your club")
     ap.add_argument("--description", default="", help="20-300 characters on what it does for a club")
-    ap.add_argument("--github", help="your GitHub name, for CODEOWNERS (you review changes to your plugin)")
-    ap.add_argument("--folder", help="where to make it (default plugins/<last part of the id>)")
+    ap.add_argument("--github", help="your GitHub name (for the next steps it prints)")
+    ap.add_argument("--folder", help="where to make it (default ../<last part of the id>, next to this checkout)")
+    ap.add_argument("--no-git", action="store_true", help="don't make it a git repository")
     ap.add_argument("--list", action="store_true", help="list the templates")
     args = ap.parse_args(argv)
 
@@ -55,17 +74,17 @@ def main(argv=None) -> int:
         print(f"ids starting with {', '.join(L.RESERVED_ID_PREFIXES)} are reserved; use a domain or GitHub name you own", file=sys.stderr)
         return 2
     src = os.path.join(L.ROOT, "templates", args.type)
-    dest = os.path.abspath(args.folder or os.path.join(L.ROOT, "plugins", args.id.split(".")[-1]))
+    dest = os.path.abspath(args.folder or os.path.join(os.path.dirname(L.ROOT), args.id.split(".")[-1]))
     if os.path.exists(dest):
-        print(f"{L.rel(dest) if dest.startswith(L.ROOT) else dest} already exists: pick another --folder (the full id works: plugins/{args.id})", file=sys.stderr)
+        print(f"{dest} already exists: pick another --folder", file=sys.stderr)
         return 1
-    for f in L.plugin_folders():
-        try:
-            if L.load_json(os.path.join(f, "plugin.json")).get("id") == args.id:
-                print(f"{args.id} is already used by {L.rel(f)}", file=sys.stderr)
-                return 1
-        except Exception:
-            pass
+    try:
+        listed = {e["id"]: e for e in L.load_json(os.path.join(L.ROOT, "registry.json")).get("plugins", [])}
+    except Exception:
+        listed = {}
+    if args.id in listed:
+        print(f"{args.id} is already a plugin in the registry ({listed[args.id].get('repo') or listed[args.id].get('sourceUrl')})", file=sys.stderr)
+        return 1
 
     tmf = L.load_json(os.path.join(src, "plugin.json"))
     old_id, old_name = tmf["id"], tmf["name"]
@@ -111,28 +130,28 @@ def main(argv=None) -> int:
         mf["description"] = args.description
     L.dump_json(os.path.join(dest, "plugin.json"), mf)
 
-    where = L.rel(dest) if dest.startswith(L.ROOT) else dest
+    # Its own repository: a licence, the registry's check on every push, git.
+    if mf.get("license") == "MIT" and not os.path.exists(os.path.join(dest, "LICENSE")):
+        lic = L.read_text(os.path.join(L.ROOT, "LICENSE"))
+        L.write_text(os.path.join(dest, "LICENSE"), re.sub(r"Copyright \(c\) (\d{4}) .*", lambda m: f"Copyright (c) {m.group(1)} {mf.get('author') or args.name}", lic, count=1))
+    os.makedirs(os.path.join(dest, ".github", "workflows"), exist_ok=True)
+    L.write_text(os.path.join(dest, ".github", "workflows", "check.yml"), CHECK_WORKFLOW)
+    if not args.no_git and shutil.which("git"):
+        L.git("init", "-q", "-b", "main", dest, check=False)
+
+    where = os.path.relpath(dest)
+    repo = f"{args.github.lstrip('@')}/{os.path.basename(dest)}" if args.github else f"<you>/{os.path.basename(dest)}"
+    tools = os.path.relpath(L.ROOT, dest)
     print(f"made {where}/ from templates/{args.type}/")
-    if dest.startswith(os.path.join(L.ROOT, "plugins") + os.sep):
-        owners = os.path.join(L.ROOT, ".github", "CODEOWNERS")
-        if args.github:
-            owners_list = list(dict.fromkeys([f"@{args.github.lstrip('@')}", "@bob9"]))
-            line = f"{'/' + where + '/':<32}{' '.join(owners_list)}\n"
-            text = L.read_text(owners) if os.path.isfile(owners) else ""
-            if f"/{where}/ " not in text:
-                with open(owners, "a", encoding="utf-8") as f:
-                    f.write(("" if text.endswith("\n") or not text else "\n") + line)
-                print(f"added /{where}/ to .github/CODEOWNERS for @{args.github.lstrip('@')}")
-        else:
-            print(f"! add a line to .github/CODEOWNERS:  /{where}/ @<your GitHub name> @bob9   (or pass --github)")
     print("\nnext:")
     print(f"  1. edit {where}/plugin.json (description, categories, keywords, screenshots) and its README.md")
     if L.is_content_only(mf):
         print(f"  2. replace the content, then draw or take a screenshot (scripts/make-preview.py)")
     else:
-        print(f"  2. write the code, then run it:  python3 scripts/devhost.py {where} --race")
-    print(f"  3. check it:  python3 scripts/validate.py {where} --smoke --run-tests")
-    print("  4. open a pull request (docs/publishing.md)")
+        print(f"  2. write the code, then run it (from {where}):  python3 {tools}/scripts/devhost.py . --race")
+    print(f"  3. check it (from {where}):  python3 {tools}/scripts/validate.py . --standalone --smoke --run-tests")
+    print(f"  4. put it on GitHub as a public repository ({repo}) and publish a release tagged v{mf['version']}")
+    print(f"  5. open a pull request here that adds \"{repo}\" to plugins.json (docs/publishing.md)")
     return 0
 
 

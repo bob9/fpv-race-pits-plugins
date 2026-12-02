@@ -1,5 +1,5 @@
 // My plugin — the smallest fpv-race-pits plugin: one action.
-// Try it without the app:  python3 scripts/devhost.py templates/other --action hello='{"who": "pilots"}'
+// Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action hello='{"who": "pilots"}'
 import { Plugin } from "./fpvracepits.mjs";
 
 const p = new Plugin();

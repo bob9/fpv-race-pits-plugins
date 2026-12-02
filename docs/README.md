@@ -2,8 +2,8 @@
 
 A **plugin** adds something to [fpv-race-pits](https://fpv-race-pits.com), the FPV race-day app: a new look, stream
 screens, a timer, a link to your club's website, a caller voice, tools for AI agents, or something that happens by
-itself when racing does. Plugins live in this repository; once a pull request is merged, every club sees the plugin
-in **Settings → Plugins → Browse plugins** and installs it with one press.
+itself when racing does. Each plugin lives in its own GitHub repository, and this registry lists it; once it's
+listed, every club sees it in **Settings → Plugins → Browse plugins** and installs it with one press.
 
 New here? Make one in five minutes: **[Getting started](getting-started/README.md)**.
 
@@ -52,7 +52,7 @@ New here? Make one in five minutes: **[Getting started](getting-started/README.m
 
 **Ship it**
 - [Testing](testing.md): without the app, in the app's developer mode, with an AI agent
-- [Publishing](publishing.md): the pull request, review, updates
+- [Publishing](publishing.md): your own repository, a release, the one-line pull request, updates
 - [Review checklist](review-checklist.md) · [Security model](security.md)
 - [Using plugins](using-plugins.md) (for race directors) · [For maintainers](maintainers.md)
 

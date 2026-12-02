@@ -1,6 +1,7 @@
 # Testing a plugin
 
-Three levels, fastest first. Do all three before you open a pull request.
+Three levels, fastest first. Do all three before you publish a release. The commands run in your plugin's folder,
+with this repository cloned next to it (`../fpv-race-pits-plugins/`).
 
 ## 1. Its own tests
 
@@ -12,15 +13,16 @@ Keep the logic in plain functions with no I/O (`lib.mjs`, `tally.py`) and test t
 | Python | `tests/test_*.py`, using `unittest` | `python3 -m unittest discover -s tests` |
 | Go | `*_test.go` | `go test ./...` |
 
-CI runs them on every pull request (`validate.py --run-tests`). The templates all have examples.
+The registry runs them on every release it publishes (`validate.py --run-tests`), and so does the check workflow in
+your repository on every push. The templates all have examples.
 
 ## 2. In the stand-in app, without fpv-race-pits
 
 ```sh
-python3 scripts/devhost.py plugins/my-plugin --race                 # play a heat
-python3 scripts/devhost.py plugins/my-plugin --action snapshot      # press a button
-python3 scripts/devhost.py plugins/my-plugin --tool my_tool='{"pilot": "Zippy"}'
-python3 scripts/validate.py plugins/my-plugin --smoke --run-tests --package   # what CI will say
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race                 # play a heat
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action snapshot      # press a button
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --tool my_tool='{"pilot": "Zippy"}'
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests --package   # what the registry will say
 ```
 
 `devhost.py` behaves like the app (the protocol, the permission checks, the environment) and prints every message,
@@ -56,13 +58,26 @@ the `plugins` scope) can drive the same loop once developer mode is on:
 | `get_plugin`, `list_plugins`, `set_plugin_enabled` | look and switch |
 | `<plugin>__<tool>` | your plugin's AI tools, while it runs |
 
-To test a plugin from this repository through an agent on the race computer: `scaffold_plugin` with the same id,
-copy your files over the scaffolded folder, `reload_plugin`, then `plugin_logs` and `run_plugin_action`. (Or ask the
-race director to **Load a folder** with your checkout.) See [build with AI](build-with-ai.md).
+To test your plugin through an agent on the race computer: `scaffold_plugin` with the same id, copy your files
+over the scaffolded folder, `reload_plugin`, then `plugin_logs` and `run_plugin_action`. (Or ask the race director
+to **Load a folder** with your plugin's folder.) See [build with AI](build-with-ai.md).
 
-## Before the pull request
+## Exactly as the registry will see it
 
-- [ ] `python3 scripts/validate.py plugins/<name> --smoke --run-tests --package` passes, warnings read
+The pull request's check fetches your latest release from GitHub and checks that. To do the same first, add your
+line to `plugins.json` in your clone of this repository, then, in that clone:
+
+```sh
+python3 scripts/sources.py --only you/lap-board                        # your latest release, into plugins/lap-board/
+python3 scripts/validate.py plugins/lap-board --run-tests --smoke --package
+```
+
+`--local ..` takes your checkout (`../lap-board/`) instead of the release on GitHub.
+
+## Before the release
+
+- [ ] `python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests --package` passes,
+      warnings read
 - [ ] It ran in the app: installed, turned on, did its job, turned off cleanly
 - [ ] Its logs are quiet and useful — no secrets, no noise every lap
 - [ ] Offline (unplug the network): it doesn't crash, and says what it couldn't do

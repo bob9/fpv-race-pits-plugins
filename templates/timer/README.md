@@ -21,8 +21,10 @@ None. A real timer on USB asks for **serial**; one on the network for **network*
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-python3 scripts/devhost.py templates/timer --timer 5 --settings '{"minLapSeconds": 1, "maxLapSeconds": 2}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --timer 5 --settings '{"minLapSeconds": 1, "maxLapSeconds": 2}'
 ```
 
 ## Changes

@@ -55,7 +55,7 @@ class Tmp(unittest.TestCase):
         m.update(over)
         with open(os.path.join(folder, "plugin.json"), "w") as f:
             json.dump(m, f)
-        files = {"README.md": README, "main.mjs": "// test\n", **(files or {})}
+        files = {"README.md": README, "LICENSE": "MIT License\n", "main.mjs": "// test\n", **(files or {})}
         for name, data in files.items():
             if data is None:
                 continue
@@ -311,7 +311,7 @@ class Packages(Tmp):
         self.assertNotIn("test/a.test.mjs", names)
 
     def test_listing_has_the_search_fields(self):
-        folder = os.path.join(L.ROOT, "plugins", "race-stats")
+        folder = os.path.join(L.ROOT, "templates", "ai-tool")  # plugins/ is only there once fetched
         e = L.listing(folder, L.load_json(os.path.join(folder, "plugin.json")))
         for k in ("type", "categories", "keywords", "author", "permissionsText", "adds", "screenshots", "sourceUrl", "minAppVersion"):
             self.assertIn(k, e)
@@ -353,7 +353,7 @@ class Scaffold(Tmp):
                 sys.stdout = devnull
                 try:
                     code = np.main(["--type", t, "--id", f"io.github.tester.{t}-thing", "--name", f"My {t}",
-                                    "--author", "Tester", "--folder", dest])
+                                    "--author", "Tester", "--folder", dest, "--no-git"])
                 finally:
                     sys.stdout = old
             self.assertEqual(code, 0, t)
@@ -365,8 +365,9 @@ class Scaffold(Tmp):
 class Preview(Tmp):
     def test_pictures(self):
         mp = load_script("make-preview")
-        for src in (os.path.join(L.ROOT, "plugins/carbon-theme/skins/carbon.json"),
-                    os.path.join(L.ROOT, "plugins/finals-screens/views/podium.frpview")):
+        # The templates' (plugins live in their own repositories, so they aren't here unless fetched).
+        for src in (os.path.join(L.ROOT, "templates/theme/skins/my-theme.json"),
+                    os.path.join(L.ROOT, "templates/scene/views/race.frpview")):
             out = os.path.join(self.dir, "x.png")
             with open(os.devnull, "w") as devnull:
                 old = sys.stdout
@@ -377,6 +378,49 @@ class Preview(Tmp):
                     sys.stdout = old
             self.assertTrue(L.read_bytes(out).startswith(b"\x89PNG"))
 
+
+
+class TestPluginList(unittest.TestCase):
+    """plugins.json: one repository per plugin (sources.py)."""
+
+    def test_entries_take_strings_and_objects(self):
+        S = load_script("sources")
+        es = S.entries('{"plugins": ["a/b", {"repo": "c/d", "path": "plugin/", "approved": "1.2.0"}]}')
+        self.assertEqual(es[0], {"repo": "a/b", "path": "", "version": None, "approved": None})
+        self.assertEqual((es[1]["path"], es[1]["approved"]), ("plugin", "1.2.0"))
+
+    def test_list_problems(self):
+        S = load_script("sources")
+        self.assertEqual(S.list_problems(S.entries('{"plugins": ["a/b", "c/d"]}')), [])
+        bad = " ".join(S.list_problems(S.entries('{"plugins": ["c/d", "a/b", "a/b", "not a repo"]}')))
+        for want in ("listed twice", "A-Z", "isn't a GitHub repository"):
+            self.assertIn(want, bad)
+
+    def test_the_real_list_is_well_formed(self):
+        S = load_script("sources")
+        self.assertEqual(S.list_problems(S.entries()), [])
+
+    def test_more_permissions_are_named(self):
+        br = load_script("build-registry")
+        old = {"permissions": ["files"], "apiScopes": [], "networkHosts": []}
+        self.assertEqual(br._widened(old, {"permissions": ["files"]}), [])
+        self.assertEqual(br._widened(old, {"permissions": ["files", "network"], "networkHosts": ["example.com"]}),
+                         ["network", "website example.com"])
+
+
+class OwnRepoRules(Tmp):
+    """Plugins from their own repositories: a licence file, and a go.mod that builds anywhere."""
+
+    def test_licence_file_is_needed(self):
+        r = self.check(self.plugin(files={"LICENSE": None}))
+        self.assertTrue(any("add its text as LICENSE" in e for e in r.errors), r.errors)
+
+    def test_local_replace_in_go_mod_is_refused(self):
+        folder = self.plugin(files={"go.mod": "module x\n\ngo 1.24\n\nrequire github.com/bob9/fpv-race-pits-plugins/sdk/go v0.0.0\n\n"
+                                              "replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go\n",
+                                    "main.go": "package main\nfunc main() {}\n"})
+        r = self.check(folder)
+        self.assertTrue(any("only works on your computer" in e for e in r.errors), r.errors)
 
 if __name__ == "__main__":
     unittest.main()

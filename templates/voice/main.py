@@ -2,7 +2,7 @@
 
 The voice capability: fpv-race-pits asks tts.voices for the voices, and tts.synthesize for each call ("Pilots, arm
 your quads"); the answer is the audio, inline (base64) or as a file path for long audio.
-Try it without the app:  python3 scripts/devhost.py templates/voice --speak "Pilots, arm your quads"
+Try it without the app, in this folder:  python3 ../fpv-race-pits-plugins/scripts/devhost.py . --speak "Pilots, arm your quads"
 """
 
 import base64

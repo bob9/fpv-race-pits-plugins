@@ -17,10 +17,12 @@ None: it only listens to laps and results.
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-node --test templates/ai-tool/test/
-python3 scripts/devhost.py templates/ai-tool --race --tool last_heat_summary
-python3 scripts/devhost.py templates/ai-tool --race --tool last_heat_summary='{"pilot": "Zippy"}'
+node --test test/
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool last_heat_summary
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool last_heat_summary='{"pilot": "Zippy"}'
 ```
 
 In the app, with developer mode on, an agent can load it (`load_dev_plugin`) and call

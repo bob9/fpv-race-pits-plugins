@@ -7,7 +7,7 @@ P ?=
 help:            ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 16
 
-validate:        ## check every plugin and template (P=plugins/x for one)
+validate:        ## check every template and fetched plugin (P=../x for one)
 	$(PY) scripts/validate.py $(P)
 
 check:           ## everything CI runs: plugins (tests, smoke runs, packages), the tools' tests, the Go SDK, the docs
@@ -19,16 +19,16 @@ check:           ## everything CI runs: plugins (tests, smoke runs, packages), t
 test:            ## the tools' own tests
 	$(PY) -m unittest discover -s scripts -p "test_*.py"
 
-smoke:           ## start P=plugins/x in the stand-in app and play it a heat
+smoke:           ## start P=../x in the stand-in app and play it a heat
 	$(PY) scripts/devhost.py $(P) --check
 
-run:             ## run P=plugins/x with a simulated heat
+run:             ## run P=../x with a simulated heat
 	$(PY) scripts/devhost.py $(P) --race
 
-new:             ## TYPE=overlay ID=com.yourclub.x NAME="X" GITHUB=you: start a plugin from a template
+new:             ## TYPE=overlay ID=com.yourclub.x NAME="X" GITHUB=you: start a plugin (its own repo, in ../) from a template
 	$(PY) scripts/new-plugin.py --type "$(TYPE)" --id "$(ID)" --name "$(NAME)" --github "$(GITHUB)"
 
-registry:        ## build packages/ and registry.json (CI does this after merge)
+registry:        ## build packages/ and registry.json from what scripts/sources.py fetched (CI does this)
 	$(PY) scripts/build-registry.py
 
 docs:            ## write llms-full.txt and check the docs' links

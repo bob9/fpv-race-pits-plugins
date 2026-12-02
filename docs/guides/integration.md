@@ -91,10 +91,12 @@ typo in a URL fails loudly instead of leaking data somewhere.
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-python3 scripts/devhost.py plugins/results-site --race --settings '{"apiKey": "test"}'
-python3 scripts/devhost.py plugins/results-site --action test --settings '{"apiKey": "…"}' --allow-network
-python3 scripts/devhost.py plugins/results-site --webhook strava='{"hello": 1}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --settings '{"apiKey": "test"}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action test --settings '{"apiKey": "…"}' --allow-network
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --webhook strava='{"hello": 1}'
 ```
 
 Without `--allow-network`, `net.fetch` is refused (after checking the permission and host), so you see exactly what

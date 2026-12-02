@@ -4,24 +4,19 @@ Ten minutes to a compiled plugin that counts every pilot's laps and shows the co
 timers and hardware: one small program per computer, nothing for the club to install. You need Go 1.24+, Python
 3.9+ (for the tools) and this repository cloned.
 
-You never commit the program: the registry builds it from your source for Windows, macOS and Linux (Intel and
-ARM) when your pull request is merged, and signs each build.
+You never commit the program: the registry builds it from your release's source for Windows, macOS and Linux
+(Intel and ARM), and signs each build.
 
 ## 1. The folder
 
-Make `plugins/lap-counter/` with three files.
+Your plugin is its own repository. From your clone of this repository, make a `lap-counter` folder next to it;
+everything else on this page runs in that folder:
 
-`go.mod` — the `replace` line builds against this repository's SDK, so reviewers and CI use exactly the SDK they see:
-
+```sh
+mkdir ../lap-counter && cd ../lap-counter && git init
 ```
-module github.com/yourname/lap-counter
 
-go 1.24
-
-require github.com/bob9/fpv-race-pits-plugins/sdk/go v0.0.0
-
-replace github.com/bob9/fpv-race-pits-plugins/sdk/go => ../../sdk/go
-```
+Then add two files.
 
 `plugin.json` — the program is always `bin/<name>` (`bin/<name>.exe` on Windows):
 
@@ -102,13 +97,26 @@ func main() {
 }
 ```
 
-Add a `README.md` (what it does, its settings, its permissions and why) and a line for your folder in
-`.github/CODEOWNERS` (`/plugins/lap-counter/ @yourname @bob9`).
+Now `go.mod`, with the SDK as a module (the one in this repository, `github.com/bob9/fpv-race-pits-plugins/sdk/go`):
+
+```sh
+go mod init github.com/yourname/lap-counter
+go mod edit -go=1.24
+go get github.com/bob9/fpv-race-pits-plugins/sdk/go@main
+go mod tidy
+```
+
+The registry builds with Go 1.24, so keep `go 1.24` in `go.mod`. `go get` writes the SDK's version into `go.mod` and
+its checksums into `go.sum`: commit both. (`@main` is the SDK as it is on GitHub now; run it again to move to a
+newer one.)
+
+Add a `README.md` (what it does, its settings, its permissions and why), a `LICENSE` (the MIT text with your name),
+and a `.gitignore` with `bin/`.
 
 ## 2. Run it without the app
 
 ```sh
-python3 scripts/devhost.py plugins/lap-counter --race --action counts
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --action counts
 ```
 
 The stand-in app builds it (`go build`) into a temporary folder, plays it a pretend heat and presses the button:
@@ -117,20 +125,27 @@ The stand-in app builds it (`go build`) into a temporary folder, plays it a pret
 ## 3. Check it
 
 ```sh
-python3 scripts/validate.py plugins/lap-counter --smoke --package
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --package
 ```
 
-`--package` builds the package for this computer, as CI will for every platform.
+`--package` builds the package for this computer, as the registry will for every platform.
 
 ## 4. Try it in fpv-race-pits
 
 Build it where the app expects it, then load the folder:
 
 ```sh
-cd plugins/lap-counter && go build -o bin/lap-counter . && cd -
+go build -o bin/lap-counter .
 ```
 
-**Settings → Plugins → Developer mode → Load a folder** → `plugins/lap-counter`. (`bin/` is ignored by git.)
+**Settings → Plugins → Developer mode → Load a folder** → your `lap-counter` folder.
+
+## 5. Publish it
+
+Push it to a public GitHub repository, publish a release tagged `v1.0.0`, and open a pull request here that adds
+`"yourname/lap-counter"` to `plugins.json` ([publishing](../publishing.md)). To check it on every push, copy
+`.github/workflows/check.yml` from [publishing](../publishing.md#checking-it-in-your-own-repository), with
+`actions/setup-go` (`go-version: "1.24"`) in place of `actions/setup-node`.
 
 ## Good to know
 
@@ -138,5 +153,5 @@ cd plugins/lap-counter && go build -o bin/lap-counter . && cd -
   [the timer guide](../guides/timer.md).
 - The SDK has the 1.2 helpers too: KV storage, the REST API with the plugin's own token, health and sync reports
   ([Go SDK reference](../reference/sdk-go.md), `sdk/go/examples/sync-demo`).
-- Only the standard library and this SDK are available offline in CI; other modules need a `go.sum` and are
-  fetched when it builds — keep them few, reviewers read them.
+- Other modules are fetched when it builds, like the SDK: list them in `go.mod` and `go.sum` — keep them few,
+  reviewers read them.

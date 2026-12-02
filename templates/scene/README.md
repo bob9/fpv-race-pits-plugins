@@ -21,7 +21,7 @@ None. A scene pack is content only: no code runs.
 
 - Design screens in the app's screen designer, then **Share file** (in **Broadcast → Custom views**) and put the files in `views/`
   (list them in `plugin.json` → `contents.views`).
-- Draw stand-in pictures with `python3 scripts/make-preview.py templates/scene/views/race.frpview -o templates/scene/screenshots/race.png`,
+- Draw stand-in pictures with `python3 ../fpv-race-pits-plugins/scripts/make-preview.py views/race.frpview -o screenshots/race.png`,
   or better, take screenshots from the designer's preview.
 - The widgets and their settings are in [the scene guide](https://github.com/bob9/fpv-race-pits-plugins/blob/main/docs/guides/scene.md).
 

@@ -28,7 +28,7 @@ Every plugin's folder has a `plugin.json` at its top. The machine-readable versi
 | `screenshots` | ≤ 8: png, jpg or webp files in the folder (≤ 1 MB each; 16:9 is best) or `https://` addresses. The first is the card picture. Required for themes and scene packs. |
 | `icon` | a square png or svg in the folder, ≤ 256 KB, no scripts in an svg |
 | `homepage` | where people learn more |
-| `sourceUrl` | where the source lives; the registry fills it in for plugins here |
+| `sourceUrl` | where the source lives; the registry sets it to your repository, at the release it lists |
 
 ## What it needs
 

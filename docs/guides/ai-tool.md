@@ -2,7 +2,7 @@
 
 An ai-tool plugin gives AI agents connected to fpv-race-pits — Claude, ChatGPT, Gemini, any MCP client — new tools:
 questions they can answer ("who's flying the most consistent laps?") or things they can do ("post the podium to
-Discord"). Each tool is an action of your plugin. Example: [`plugins/race-stats`](../../plugins/race-stats);
+Discord"). Each tool is an action of your plugin. Example: [`bob9/fpv-race-pits-plugin-race-stats`](https://github.com/bob9/fpv-race-pits-plugin-race-stats);
 template: [`templates/ai-tool`](../../templates/ai-tool).
 
 ## plugin.json
@@ -77,10 +77,12 @@ plugin declared.
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-node --test plugins/heat-coach/test/
-python3 scripts/devhost.py plugins/heat-coach --race --tool compare_pilot='{"pilot": "Zippy"}'
-python3 scripts/validate.py plugins/heat-coach --smoke --run-tests
+node --test test/
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --race --tool compare_pilot='{"pilot": "Zippy"}'
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke --run-tests
 ```
 
 The smoke run calls every `readOnly` tool once with sample values for required parameters, so make them cope with

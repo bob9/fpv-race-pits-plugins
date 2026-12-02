@@ -20,8 +20,10 @@ None.
 
 ## Try it
 
+In this folder, with [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it:
+
 ```sh
-python3 scripts/devhost.py templates/other --action hello='{"who": "pilots"}'
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --action hello='{"who": "pilots"}'
 ```
 
 ## Changes

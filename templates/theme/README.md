@@ -20,8 +20,10 @@ None. A theme is content only: no code runs, it can't reach the internet, your f
   [the theme guide](https://github.com/bob9/fpv-race-pits-plugins/blob/main/docs/guides/theme.md).
 - Easiest: design it in the app (**Settings → Skins → New skin**), then **More → Export (.frpskin)** and put the
   file in `skins/` instead (list it in `plugin.json` → `contents.skins`).
-- Draw a new preview after changing colours: `python3 scripts/make-preview.py templates/theme/skins/my-theme.json -o templates/theme/screenshots/preview.png`
-  (a real screenshot from the app is even better).
+- Draw a new preview after changing colours (in this folder, with
+  [the registry's tools](https://github.com/bob9/fpv-race-pits-plugins) cloned next to it):
+  `python3 ../fpv-race-pits-plugins/scripts/make-preview.py skins/my-theme.json -o screenshots/preview.png` (a real
+  screenshot from the app is even better).
 
 ## Changes
 

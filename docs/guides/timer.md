@@ -100,9 +100,11 @@ if __name__ == "__main__":
 
 ## Test
 
+In your plugin's folder:
+
 ```sh
-python3 scripts/devhost.py plugins/gatebox --timer 10           # connect, detect for 10 s, stop
-python3 scripts/validate.py plugins/gatebox --smoke
+python3 ../fpv-race-pits-plugins/scripts/devhost.py . --timer 10           # connect, detect for 10 s, stop
+python3 ../fpv-race-pits-plugins/scripts/validate.py . --standalone --smoke
 ```
 
 The stand-in app prints every detection and status. Then in the app: load the folder in developer mode, choose the
