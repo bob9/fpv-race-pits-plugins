@@ -1,6 +1,7 @@
 {
   "$comment": "The plugins in the fpv-race-pits registry: one GitHub repository each, \"owner/repo\" exactly as GitHub writes it, A-Z. To add yours, open a pull request that adds its line (docs/publishing.md). The registry takes each repository's latest release. An entry can be an object instead: {\"repo\": \"owner/repo\", \"path\": \"folder with plugin.json\", \"version\": \"pin a version\", \"approved\": \"a version that may ask for more permissions\"}.",
   "plugins": [
+    "bob9/fpv-race-pits-plugin-aufpv",
     "bob9/fpv-race-pits-plugin-carbon-theme",
     "bob9/fpv-race-pits-plugin-finals-screens",
     "bob9/fpv-race-pits-plugin-lap-ticker",
