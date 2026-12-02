@@ -133,6 +133,294 @@
   "removed": [],
   "plugins": [
     {
+      "id": "au.org.aufpv.platform",
+      "name": "AUFPV platform",
+      "version": "1.0.0",
+      "type": "integration",
+      "description": "Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene.",
+      "author": "fpv-race-pits",
+      "license": "MIT",
+      "categories": [
+        "club-platforms",
+        "results"
+      ],
+      "keywords": [
+        "aufpv",
+        "sync",
+        "results",
+        "meeting",
+        "brackets",
+        "sign in",
+        "australia"
+      ],
+      "capabilities": [
+        "events",
+        "platform",
+        "event-sync",
+        "scene-source",
+        "ui"
+      ],
+      "permissions": [
+        "network",
+        "store.read",
+        "sync.write",
+        "notifications"
+      ],
+      "networkHosts": [
+        "aufpv.org.au",
+        "*.aufpv.org.au"
+      ],
+      "apiScopes": [
+        "read",
+        "stream",
+        "events:write",
+        "pilots:write",
+        "race-control",
+        "laps:write",
+        "elrs",
+        "ai",
+        "sync",
+        "settings",
+        "results:write"
+      ],
+      "permissionsText": [
+        {
+          "permission": "network",
+          "text": "Reach these websites, through fpv-race-pits: aufpv.org.au, *.aufpv.org.au"
+        },
+        {
+          "permission": "store.read",
+          "text": "Read events, pilots, races and results"
+        },
+        {
+          "permission": "sync.write",
+          "text": "Create and update events, pilots, classes, rounds and heats (event sync)"
+        },
+        {
+          "permission": "notifications",
+          "text": "Show you notifications"
+        },
+        {
+          "permission": "api:read",
+          "text": "Read everything in fpv-race-pits (events, pilots, races, results, settings it may see)"
+        },
+        {
+          "permission": "api:stream",
+          "text": "Follow live race updates"
+        },
+        {
+          "permission": "api:events:write",
+          "text": "Create and change events, classes and rounds"
+        },
+        {
+          "permission": "api:pilots:write",
+          "text": "Add and change pilots and registrations"
+        },
+        {
+          "permission": "api:race-control",
+          "text": "Run race control (stage, start and stop heats)"
+        },
+        {
+          "permission": "api:laps:write",
+          "text": "Add, change and remove laps"
+        },
+        {
+          "permission": "api:elrs",
+          "text": "Send messages to pilots' goggles (ELRS)"
+        },
+        {
+          "permission": "api:ai",
+          "text": "Use the club's AI settings"
+        },
+        {
+          "permission": "api:sync",
+          "text": "Sync events with other systems"
+        },
+        {
+          "permission": "api:settings",
+          "text": "Change fpv-race-pits settings"
+        },
+        {
+          "permission": "api:results:write",
+          "text": "Change and confirm results"
+        }
+      ],
+      "adds": [
+        {
+          "kind": "page",
+          "count": 7,
+          "names": [
+            "AUFPV",
+            "Sync meeting from AUFPV",
+            "AUFPV publishing",
+            "AUFPV clubs and their events",
+            "From a club event",
+            "Import AUFPV pilot pack",
+            "Send to AUFPV"
+          ],
+          "text": "7 pages: AUFPV, Sync meeting from AUFPV, AUFPV publishing, AUFPV clubs and their events, From a club event, Import AUFPV pilot pack, Send to AUFPV"
+        },
+        {
+          "kind": "scene-source",
+          "count": 37,
+          "names": [
+            "Scorebug",
+            "Corner bug",
+            "Top bar",
+            "Live race",
+            "Up next (lineup)",
+            "On deck, then live laps",
+            "Last heat results",
+            "Up now (pilot clips)",
+            "Up next (pilot clips)",
+            "Lower third: on deck",
+            "Lower third: up next",
+            "Strip: racing now",
+            "Strip: up next",
+            "Leaderboard",
+            "Lap rail",
+            "Qualifying board",
+            "Qualifying table",
+            "Heat result (qualifying)",
+            "Pilot spotlight",
+            "Final standings",
+            "Podium",
+            "Results screen",
+            "3D track",
+            "3D head-to-head",
+            "Bracket",
+            "Bracket camera",
+            "Bracket (clean)",
+            "Mains scoreboard",
+            "Division scoreboard",
+            "Pilot cam 1",
+            "Pilot cam 2",
+            "Pilot cam 3",
+            "Pilot cam 4",
+            "Pilot cam 5",
+            "Pilot cam 6",
+            "Pilot cam 7",
+            "Pilot cam 8"
+          ],
+          "text": "37 stream scenes: Scorebug, Corner bug, Top bar, Live race, Up next (lineup), On deck, then live laps, Last heat results, Up now (pilot clips), Up next (pilot clips), Lower third: on deck, Lower third: up next, Strip: racing now, Strip: up next, Leaderboard, Lap rail, Qualifying board, Qualifying table, Heat result (qualifying), Pilot spotlight, Final standings, Podium, Results screen, 3D track, 3D head-to-head, Bracket, Bracket camera, Bracket (clean), Mains scoreboard, Division scoreboard, Pilot cam 1, Pilot cam 2, Pilot cam 3, Pilot cam 4, Pilot cam 5, Pilot cam 6, Pilot cam 7, Pilot cam 8"
+        },
+        {
+          "kind": "scene-profile",
+          "count": 3,
+          "names": [
+            "AUFPV practice",
+            "AUFPV qualifying",
+            "AUFPV finals"
+          ],
+          "text": "3 scene profiles: AUFPV practice, AUFPV qualifying, AUFPV finals"
+        },
+        {
+          "kind": "ai-tool",
+          "count": 3,
+          "names": [
+            "status",
+            "check_changes",
+            "publish_now"
+          ],
+          "text": "3 tools for AI agents: status, check_changes, publish_now"
+        },
+        {
+          "kind": "event-sync",
+          "count": 1,
+          "names": [
+            "AUFPV"
+          ],
+          "text": "Event sync with AUFPV"
+        },
+        {
+          "kind": "destination",
+          "count": 1,
+          "names": [
+            "AUFPV"
+          ],
+          "text": "1 place results go: AUFPV"
+        },
+        {
+          "kind": "command",
+          "count": 4,
+          "names": [
+            "Connect AUFPV",
+            "Sync meeting from AUFPV",
+            "Import AUFPV pilot pack",
+            "Paste a round from AUFPV"
+          ],
+          "text": "4 ⌘K commands: Connect AUFPV, Sync meeting from AUFPV, Import AUFPV pilot pack, Paste a round from AUFPV"
+        },
+        {
+          "kind": "action",
+          "count": 3,
+          "names": [
+            "Connection status",
+            "Check for changes",
+            "Publish now"
+          ],
+          "text": "3 buttons: Connection status, Check for changes, Publish now"
+        },
+        {
+          "kind": "settings",
+          "count": 3,
+          "names": [],
+          "text": "3 settings"
+        }
+      ],
+      "contentOnly": false,
+      "runtime": null,
+      "icon": null,
+      "screenshots": [],
+      "homepage": "https://aufpv.org.au",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.0.0",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.0.0/README.md",
+      "repo": "bob9/fpv-race-pits-plugin-aufpv",
+      "commit": "036257d91ca82ade2f397b2af59ac91c74b8a784",
+      "minAppVersion": "2.0.0-beta.223",
+      "minHostVersion": "2.0.0-beta.223",
+      "protocol": "1.2",
+      "whatsNew": "- AUFPV as its own plugin: everything the AUFPV integration built into fpv-race-pits did, installed from the plugin\n  registry (**Settings → Plugins → Browse plugins**). Without it, fpv-race-pits has nothing AUFPV in it.\n- Sign in with AUFPV, your AUFPV clubs and their events, meeting sync, publishing laps and results, lap corrections\n  and race control from the AUFPV website, goggles, pilot pack import, pasted rounds and AUFPV's OBS overlays.\n- Brackets stay the same on both sides: results and fixes made on AUFPV reach the laptop, and the laptop's reach\n  AUFPV. Fixes made on AUFPV days later still come through.\n- Needs fpv-race-pits 2.0.0-beta.223 or later.",
+      "downloadUrl": null,
+      "sha256": null,
+      "size": null,
+      "signed": false,
+      "signedBy": null,
+      "artifacts": {
+        "darwin-amd64": {
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-darwin-amd64.zip",
+          "sha256": "cb90586f008fcdcd15fa39358f24cd53915ff3924cde7283d00e7b6518ae83cf",
+          "size": 5505936,
+          "minisig": null
+        },
+        "darwin-arm64": {
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-darwin-arm64.zip",
+          "sha256": "594f0b1e4e083d2c8556fbeda8af9fbea94cd579444097aa1e4a581277352813",
+          "size": 5287170,
+          "minisig": null
+        },
+        "linux-amd64": {
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-linux-amd64.zip",
+          "sha256": "0f5079be3048d56f9c654603c0a6d91162d0ca0ae4b83fc643a4095bf15a10fc",
+          "size": 5439630,
+          "minisig": null
+        },
+        "linux-arm64": {
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-linux-arm64.zip",
+          "sha256": "f35b022ff031c7955f88ec37e260f2868f9ae5e53ecd1f3597f12fd5d28f3db4",
+          "size": 5143483,
+          "minisig": null
+        },
+        "windows-amd64": {
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-windows-amd64.zip",
+          "sha256": "f731e19397d5011c5159586da7065347e21d2e2329f4734a9e1c377f1fc46523",
+          "size": 5519143,
+          "minisig": null
+        }
+      },
+      "verified": true
+    },
+    {
       "id": "dev.fpvracepits.carbon-theme",
       "name": "Carbon",
       "version": "1.0.0",

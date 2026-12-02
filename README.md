@@ -50,6 +50,7 @@ Each has a template in [`templates/`](templates) and a format: [plugin types](do
 <!-- registry:start -->
 | Plugin | Type | What it does |
 | --- | --- | --- |
+| [**AUFPV platform**](https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.0.0) | Integration | Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene. |
 | [**Carbon**](https://github.com/bob9/fpv-race-pits-plugin-carbon-theme/tree/v1.0.0) | Theme | A carbon-fibre look for race night: graphite panels, a signal-orange accent and crisp white numbers on the stream and the big screen. |
 | [**Finals screens**](https://github.com/bob9/fpv-race-pits-plugin-finals-screens/tree/v1.0.0) | Scene pack | Three stream screens for finals night: the race over the pilot cameras, the bracket between heats, and the podium. |
 | [**Lap ticker**](https://github.com/bob9/fpv-race-pits-plugin-lap-ticker/tree/v1.0.1) | Overlay or widget | A live feed of every lap with personal bests picked out. A small example of a plugin that adds its own panel. |
