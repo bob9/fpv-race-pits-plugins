@@ -401,6 +401,11 @@
                   "settings"
                 ]
               },
+              "nav": {
+                "type": "boolean",
+                "default": true,
+                "description": "1.2: false = no menu entry (a page a slot shows as a panel or dialog, or a command opens)."
+              },
               "path": {
                 "type": "string"
               },
@@ -412,6 +417,32 @@
               },
               "description": {
                 "type": "string"
+              },
+              "titles": {
+                "type": "object",
+                "description": "1.2: title by language (\"de\", \"pt-BR\"): the viewer's, else title as written.",
+                "maxProperties": 100,
+                "propertyNames": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              },
+              "descriptions": {
+                "type": "object",
+                "description": "1.2: description by language.",
+                "maxProperties": 100,
+                "propertyNames": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
               }
             }
           }
@@ -694,7 +725,7 @@
         },
         "slots": {
           "type": "array",
-          "description": "1.2: places on core screens the plugin fills (events.list.actions, events.get.sources, brackets.bracket.status, settings.website.sections, …).",
+          "description": "1.2: places on core screens the plugin fills (events.list.actions, events.list.sites, brackets.bracket.status, settings.website.sections, …).",
           "items": {
             "type": "object",
             "required": [
@@ -713,8 +744,14 @@
                   "status",
                   "text",
                   "panel",
-                  "source"
+                  "source",
+                  "create-at"
                 ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "description": "Names it among the plugin's slot contributions. create-at: its key is <pluginId>/<id> (default: its action), what /events/new?for= names."
               },
               "label": {
                 "type": "string",
@@ -752,6 +789,35 @@
                   "type": "string"
                 },
                 "description": "The context keys it wants (default all)."
+              },
+              "replacesDefault": {
+                "type": "boolean",
+                "description": "While it shows, the slot's own content (the core's) is left out. A button, link, status or panel."
+              },
+              "bare": {
+                "type": "boolean",
+                "description": "panel: no frame around the page (no border, surface or shadow) and no minimum height, for a page that draws its own cards."
+              },
+              "note": {
+                "type": "string",
+                "description": "create-at: the action whose {text} New event says under its heading ({club} in)."
+              },
+              "registration": {
+                "type": "boolean",
+                "description": "create-at: the site can let pilots register for the new event (New event offers it, ticked)."
+              },
+              "labels": {
+                "type": "object",
+                "description": "label by language (\"de\", \"pt-BR\"): the viewer's, else label as written.",
+                "maxProperties": 100,
+                "propertyNames": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
               }
             }
           }
@@ -800,6 +866,19 @@
                 "type": "string",
                 "maxLength": 200,
                 "description": "Reads the plugin's ui state (ui.setState): names joined by &&, each may start with !, e.g. \"linked && !busy\"."
+              },
+              "labels": {
+                "type": "object",
+                "description": "label by language.",
+                "maxProperties": 100,
+                "propertyNames": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
               }
             }
           }
@@ -829,7 +908,8 @@
                     "media",
                     "import",
                     "elrs-uid",
-                    "elrs-layout"
+                    "elrs-layout",
+                    "pilot-link"
                   ]
                 }
               },
@@ -839,6 +919,19 @@
               },
               "hint": {
                 "type": "string"
+              },
+              "hints": {
+                "type": "object",
+                "description": "hint by language (label is a name: as written).",
+                "maxProperties": 100,
+                "propertyNames": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
               }
             }
           }
@@ -862,6 +955,94 @@
               },
               "description": {
                 "type": "string"
+              }
+            }
+          }
+        },
+        "signInSites": {
+          "type": "array",
+          "description": "1.2 (needs \"protocol\": \"1.2\"): sites on the app's sign-in screen (\"Sign in with AUFPV\"). The app runs the OAuth sign-in with its own client and keeps it; the plugin answers signin.describe (where the site is, what to ask for) and asks signin.token for a club's access token. Offered while the plugin runs.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "not": {
+                  "const": "fpv-race-pits"
+                },
+                "description": "The site's id on the sign-in screen; also where its sign-in is kept (\"<id>-signin\"). fpv-race-pits is the app's own; one id per installed plugin."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "Shown on its button: \"Sign in with {name}\"."
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000,
+                "description": "Where it shows among the sites (fpv-race-pits.com is 0; 0 or none = 100)."
+              }
+            }
+          }
+        },
+        "historySources": {
+          "type": "array",
+          "description": "1.2 (needs \"protocol\": \"1.2\"): sites whose past race days the app's club history lists next to fpv-race-pits.com's. The host asks history.clubs, history.past and history.results while the plugin runs; results people keep stay when it goes.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "not": {
+                  "const": "fpv-race-pits"
+                },
+                "description": "The source's id (fpv-race-pits is the app's own; one id per installed plugin)."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          }
+        },
+        "pronunciationSites": {
+          "type": "array",
+          "description": "1.2 (needs \"protocol\": \"1.2\"): sites the laptop keeps pilots' name pronunciations the same with: pronounce.push to the plugin, pronounce.fromSite and pronounce.flush from it. Newest wins; only the text.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "not": {
+                  "const": "fpv-race-pits"
+                },
+                "description": "The site's id, also the \"from\" of the changes it sends (fpv-race-pits is the app's own; one id per installed plugin)."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
               }
             }
           }

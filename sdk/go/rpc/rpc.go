@@ -37,6 +37,11 @@ const (
 	CodeCancelled        = -32008
 	CodeInvalidState     = -32009
 	CodeHardwareError    = -32010
+	// 1.2 sign-in sites (signin.*): this laptop isn't signed in to the site,
+	// or the site no longer accepts its sign-in. Either way the person signs
+	// in on the app's sign-in screen; nothing waiting is lost.
+	CodeSignedOut   = -32011
+	CodeSignInAgain = -32012
 )
 
 // CancelMethod is the notification used to cancel an in-flight request.
