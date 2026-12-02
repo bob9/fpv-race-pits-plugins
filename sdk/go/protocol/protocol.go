@@ -94,6 +94,23 @@ const (
 	// MethodDestinationsGet reads which of the plugin's results destinations
 	// an event's results go to ("Results go to", chosen per event).
 	MethodDestinationsGet = "destinations.get"
+
+	// 1.2 sign-in sites (contributes.signInSites): the app signs the laptop
+	// in and keeps the sign-in; the plugin asks for what it needs, only for a
+	// site it declared, while it runs.
+	MethodSignInGrant        = "signin.grant"        // SignInSiteParams → *SignInGrant (null: signed out)
+	MethodSignInToken        = "signin.token"        // SignInTokenParams → SignInToken
+	MethodSignInRefreshClubs = "signin.refreshClubs" // SignInSiteParams: ask the site for the clubs again now
+	MethodSignInMarkRevoked  = "signin.markRevoked"  // SignInClubParams: a club refused this laptop
+	MethodSignInClearRevoked = "signin.clearRevoked" // SignInClubParams: it accepted a request again
+	MethodSignInSetPerson    = "signin.setPerson"    // SignInPersonParams: who signed in (the site's whoami)
+	MethodSignInSignOut      = "signin.signOut"      // SignInSiteParams
+
+	// 1.2 pronunciation sites (contributes.pronunciationSites): a pilot's
+	// name pronunciation as the plugin's site has it, and "tell the sites
+	// what waited".
+	MethodPronounceFromSite = "pronounce.fromSite" // PronounceFromSiteParams → PronounceFromSiteResult
+	MethodPronounceFlush    = "pronounce.flush"    // PronounceFlushParams
 )
 
 // Host → plugin capability requests.
@@ -146,6 +163,20 @@ const (
 	// MethodDestinationsChanged (notification, DestinationsResult): the race
 	// director changed where an event's results go.
 	MethodDestinationsChanged = "destinations.changed"
+	// MethodSignInDescribe (request, SignInDescribeParams → SignInDescription):
+	// where one of the plugin's sign-in sites is and what to ask for, in a
+	// language. Answer within 3 seconds; the host keeps an answer a minute.
+	MethodSignInDescribe = "signin.describe"
+	// MethodSignInChanged (notification, SignInChanged): the sign-in changed.
+	MethodSignInChanged = "signin.changed"
+	// 1.2 club history sources (contributes.historySources): a club's past
+	// race days on the plugin's site, read when someone looks (30 seconds).
+	MethodHistoryClubs   = "history.clubs"   // HistoryClubsParams → []HistoryClub
+	MethodHistoryPast    = "history.past"    // HistoryPastParams → HistoryPast
+	MethodHistoryResults = "history.results" // HistoryResultsParams → HistoryResults
+	// MethodPronouncePush (PronouncePushParams → PronouncePushResult): a
+	// pronunciation changed here or on another site; tell the plugin's site.
+	MethodPronouncePush = "pronounce.push"
 )
 
 // ---- capabilities & permissions --------------------------------------------
@@ -930,6 +961,16 @@ type SyncState struct {
 
 // ---- 1.2: storage, REST, offline mode, health, platforms, sign-in ------------
 
+// Action limits on POST /api/v1/plugins/{id}/actions/{name} (a button, a
+// page's bridge `action`). A hidden action — one the plugin's own pages call
+// like an RPC (actions[].hidden) — may carry a file and take longer.
+const (
+	ActionMaxBody       = 1 << 20
+	ActionTimeout       = 30 * time.Second
+	HiddenActionMaxBody = 32 << 20
+	HiddenActionTimeout = 5 * time.Minute
+)
+
 // KV limits.
 const (
 	// KVQuota is how much a plugin may keep in kv.* (all collections).
@@ -1128,3 +1169,349 @@ type AdoptedParams struct {
 // into the current state by key; a null value removes a key. At most 4 KB in
 // all. The host forgets it when the plugin stops.
 type UIState map[string]json.RawMessage
+
+// ---- 1.2: sign-in sites ------------------------------------------------------
+
+// Sign-in sites (contributes.signInSites): a plugin adds "Sign in with …" to
+// the app's sign-in screen. The app runs the sign-in with its own OAuth client
+// and keeps it (the grant); the plugin says where the site is
+// (signin.describe), hears when the sign-in changes (signin.changed) and asks
+// for a club's access token when it calls that club (signin.token). The
+// refresh token never leaves the app: the sites rotate it on every use, so a
+// copy would only get the sign-in revoked.
+
+// SignInSiteParams names one of the plugin's sign-in sites.
+type SignInSiteParams struct {
+	Site string `json:"site"`
+}
+
+// SignInDescribeParams is signin.describe.
+type SignInDescribeParams struct {
+	Site string `json:"site"`
+	// Lang is the reader's language (BCP-47) for About.
+	Lang string `json:"lang,omitempty"`
+}
+
+// SignInDescription answers signin.describe.
+type SignInDescription struct {
+	// Base is where the site's sign-in metadata is
+	// (<base>/.well-known/oauth-authorization-server): https, or http on
+	// this computer only.
+	Base string `json:"base"`
+	// Scope asked for ("" = the app's default: timing:publish timing:events
+	// offline_access).
+	Scope string `json:"scope,omitempty"`
+	// About is what the sign-in screen says about the site in Lang.
+	About *SignInAbout `json:"about,omitempty"`
+	// OtherWays is the app page with the site's other ways to connect (a
+	// club key); read once each time the plugin starts. Default: the
+	// plugin's settings page.
+	OtherWays string `json:"otherWays,omitempty"`
+	// CreateClub is the site's own page for making a new club (opened in the
+	// browser).
+	CreateClub string `json:"createClub,omitempty"`
+}
+
+// SignInAbout is one line under the site's button and, behind "How … works",
+// a few short points.
+type SignInAbout struct {
+	Intro  string             `json:"intro,omitempty"`
+	Title  string             `json:"title,omitempty"`
+	Points []SignInAboutPoint `json:"points,omitempty"`
+}
+
+// SignInAboutPoint is one short heading and its plain-words text.
+type SignInAboutPoint struct {
+	Title string `json:"title"`
+	Text  string `json:"text"`
+}
+
+// signin.changed kinds.
+const (
+	SignInSignedIn  = "signedIn"  // a sign-in finished (Grant is it)
+	SignInSignedOut = "signedOut" // the person signed out (no Grant)
+	SignInChange    = "changed"   // the clubs, a refusal or "sign in again" changed (Grant is null when signed out)
+)
+
+// SignInChanged is signin.changed.
+type SignInChanged struct {
+	Site  string       `json:"site"`
+	Kind  string       `json:"kind"`
+	Grant *SignInGrant `json:"grant,omitempty"`
+}
+
+// SignInGrant is a site's sign-in on this laptop as signin.grant and
+// signin.changed give it: who, which clubs, which refused. It is the app's
+// stored grant without the refresh and access tokens (ask signin.token).
+type SignInGrant struct {
+	Site             string        `json:"site"`
+	Issuer           string        `json:"issuer"`
+	RefreshExpiresAt *time.Time    `json:"refreshExpiresAt,omitempty"`
+	Scope            string        `json:"scope,omitempty"`
+	Person           *SignInPerson `json:"person,omitempty"`
+	LaptopName       string        `json:"laptopName,omitempty"`
+	// AllClubs: the person chose "All my clubs" (clubs made later come in).
+	AllClubs *bool        `json:"allClubs,omitempty"`
+	Clubs    []SignInClub `json:"clubs"`
+	// Revoked is the clubs that refused this laptop, with the site's message,
+	// by address.
+	Revoked map[string]string `json:"revoked,omitempty"`
+	// SignInAgain is set when the site no longer accepts the sign-in.
+	SignInAgain string    `json:"signInAgain,omitempty"`
+	SignedInAt  time.Time `json:"signedInAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+// SignInClub is one club of a sign-in; Resource is its address (what
+// signin.token takes).
+type SignInClub struct {
+	ID         string `json:"id,omitempty"`
+	Name       string `json:"name"`
+	National   bool   `json:"national,omitempty"`
+	Resource   string `json:"resource"`
+	BaseURL    string `json:"baseUrl,omitempty"`
+	Slug       string `json:"slug,omitempty"`
+	Role       string `json:"role,omitempty"`
+	CanPublish bool   `json:"canPublish"`
+}
+
+// SignInPerson is who signed in.
+type SignInPerson struct {
+	ID       string `json:"id,omitempty"`
+	Name     string `json:"name"`
+	Callsign string `json:"callsign,omitempty"`
+}
+
+// SignInTokenParams is signin.token: a club's access token ("" resource = the
+// sign-in's first club). Invalidate is a token the club just refused (401
+// invalid_token): the host forgets it and asks the site for a fresh one.
+type SignInTokenParams struct {
+	Site       string `json:"site"`
+	Resource   string `json:"resource,omitempty"`
+	Invalidate string `json:"invalidate,omitempty"`
+}
+
+// SignInToken answers signin.token.
+type SignInToken struct {
+	Token     string     `json:"token"`
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+}
+
+// SignInClubParams is signin.markRevoked (Message: the site's own words) and
+// signin.clearRevoked.
+type SignInClubParams struct {
+	Site     string `json:"site"`
+	Resource string `json:"resource"`
+	Message  string `json:"message,omitempty"`
+}
+
+// SignInPersonParams is signin.setPerson.
+type SignInPersonParams struct {
+	Site   string       `json:"site"`
+	Person SignInPerson `json:"person"`
+}
+
+// SignInRefusal is the data of a signin.* error with CodeInvalidState: the
+// site refused (its OAuth error code, e.g. invalid_target,
+// permission_revoked, two_factor_required, and its message).
+type SignInRefusal struct {
+	Error   string `json:"error"`
+	Message string `json:"message,omitempty"`
+}
+
+// ---- 1.2: club history sources -------------------------------------------------
+
+// Club history sources (contributes.historySources): the app's club history
+// (past race days at the clubs this laptop is connected to, their results
+// kept here to read offline) lists the plugin's site next to
+// fpv-race-pits.com. The host asks when someone looks; the results the person
+// keeps are the app's, and stay when the plugin goes.
+
+// HistoryClubsParams is history.clubs: the clubs this laptop can read there.
+type HistoryClubsParams struct {
+	Source string  `json:"source"`
+	Caller *Caller `json:"_caller,omitempty"`
+}
+
+// HistoryPastParams is history.past: a club's race days that are over,
+// newest first, from Offset (a page at a time).
+type HistoryPastParams struct {
+	Source  string  `json:"source"`
+	ClubKey string  `json:"clubKey"`
+	Offset  int     `json:"offset"`
+	Caller  *Caller `json:"_caller,omitempty"`
+}
+
+// HistoryResultsParams is history.results: one race day's results.
+type HistoryResultsParams struct {
+	Source  string  `json:"source"`
+	ClubKey string  `json:"clubKey"`
+	EventID string  `json:"eventId"`
+	Caller  *Caller `json:"_caller,omitempty"`
+}
+
+// HistoryClub is one club the site lets this laptop read.
+type HistoryClub struct {
+	Key     string `json:"key"` // the site's stable key for it
+	Name    string `json:"name"`
+	Address string `json:"address,omitempty"` // the club's website
+	Live    bool   `json:"live,omitempty"`    // the club this laptop publishes to there
+}
+
+// HistoryPast answers history.past (More: there are older ones).
+type HistoryPast struct {
+	Events []HistoryPastEvent `json:"events"`
+	More   bool               `json:"more"`
+}
+
+// HistoryPastEvent is one race day that is over.
+type HistoryPastEvent struct {
+	ID       string     `json:"id"` // the site's id for it
+	Title    string     `json:"title"`
+	Date     string     `json:"date"`              // YYYY-MM-DD (first day)
+	EndDate  string     `json:"endDate,omitempty"` // YYYY-MM-DD (last day)
+	StartsAt *time.Time `json:"startsAt,omitempty"`
+	Classes  []string   `json:"classes"`
+	Heats    int        `json:"heats"`
+	Pilots   int        `json:"pilots"`
+	// Results: the site has results for it (else there is nothing to keep).
+	Results bool   `json:"results"`
+	URL     string `json:"url,omitempty"`
+}
+
+// HistoryResults answers history.results.
+type HistoryResults struct {
+	ClubName  string            `json:"clubName"`
+	Address   string            `json:"address,omitempty"`
+	Event     HistoryPastEvent  `json:"event"`
+	Pilots    []HistoryPilot    `json:"pilots"`
+	Standings []HistoryStanding `json:"standings"`
+	Rounds    []HistoryRound    `json:"rounds"`
+}
+
+// HistoryPilot is one pilot in a race day's results.
+type HistoryPilot struct {
+	ID       string `json:"id"` // the site's id (rows and entries refer to it)
+	Callsign string `json:"callsign"`
+	Name     string `json:"name,omitempty"`
+	Country  string `json:"country,omitempty"`
+	PhotoURL string `json:"photoUrl,omitempty"`
+	// LocalPilotID is this laptop's pilot of that person, matched by the
+	// site's own pilot id, never by name ("" = none).
+	LocalPilotID string `json:"localPilotId,omitempty"`
+}
+
+// HistoryStanding is one class's (or bracket's) final places.
+type HistoryStanding struct {
+	Class  string       `json:"class"`
+	Group  string       `json:"group,omitempty"`  // a bracket or championship
+	Status string       `json:"status,omitempty"` // provisional | final
+	Rows   []HistoryRow `json:"rows"`
+}
+
+// HistoryRow is one pilot's place.
+type HistoryRow struct {
+	PilotID    string   `json:"pilotId"`
+	Position   int      `json:"position"` // 0 = no place
+	Laps       int      `json:"laps"`
+	BestLapMs  int64    `json:"bestLapMs,omitempty"`
+	Best3Ms    int64    `json:"best3Ms,omitempty"`
+	TotalMs    int64    `json:"totalMs,omitempty"`
+	Heats      int      `json:"heats,omitempty"`
+	FastestLap bool     `json:"fastestLap,omitempty"`
+	Points     *float64 `json:"points,omitempty"`
+	DNF        bool     `json:"dnf,omitempty"`
+	DNS        bool     `json:"dns,omitempty"`
+	Qual       string   `json:"qual,omitempty"`
+}
+
+// HistoryRound is one round with its heats (for sites that keep heats).
+type HistoryRound struct {
+	Name  string        `json:"name"`
+	Class string        `json:"class,omitempty"`
+	Heats []HistoryHeat `json:"heats"`
+}
+
+// HistoryHeat is one heat and how each pilot did.
+type HistoryHeat struct {
+	Number     int            `json:"number"`
+	Bracket    string         `json:"bracket,omitempty"`
+	Status     string         `json:"status,omitempty"`
+	StartedAt  *time.Time     `json:"startedAt,omitempty"`
+	TargetLaps int            `json:"targetLaps,omitempty"`
+	Entries    []HistoryEntry `json:"entries"`
+}
+
+// HistoryEntry is one pilot in a heat.
+type HistoryEntry struct {
+	PilotID   string  `json:"pilotId"`
+	Channel   string  `json:"channel,omitempty"`
+	Position  int     `json:"position"`
+	Points    int     `json:"points,omitempty"`
+	Laps      int     `json:"laps"`
+	TotalMs   int64   `json:"totalMs,omitempty"`
+	BestLapMs int64   `json:"bestLapMs,omitempty"`
+	LapTimes  []int64 `json:"lapTimes"`
+}
+
+// ---- 1.2: pronunciation sites ------------------------------------------------
+
+// Pronunciation sites (contributes.pronunciationSites): the laptop keeps a
+// pilot's name pronunciation the same here, on fpv-race-pits.com and on the
+// plugin's site. Newest wins; on the same time the pilot's own edit beats an
+// official's. A change made anywhere is pushed to the other sites
+// (pronounce.push); the plugin brings in its site's (pronounce.fromSite).
+// Only the text: a pilot's own recording is never uploaded or removed.
+
+// Who changed a pronunciation (PronounceChange.UpdatedBy).
+const (
+	PronounceByPilot    = "pilot"
+	PronounceByOfficial = "official"
+)
+
+// PronounceChange is a pronunciation as one place has it.
+type PronounceChange struct {
+	Text      string    `json:"text"` // phonetic, e.g. "ROE-tor roo-OH-koh"
+	AudioURL  string    `json:"audioUrl,omitempty"`
+	UpdatedAt time.Time `json:"updatedAt"`
+	UpdatedBy string    `json:"updatedBy"` // pilot | official
+	ByName    string    `json:"byName,omitempty"`
+	// From is where it came from: "app" (changed on this laptop) or a site's
+	// id. The host sets it on what the plugin sends in.
+	From string `json:"from,omitempty"`
+}
+
+// PronouncePushParams is pronounce.push. PilotID is this laptop's pilot.
+type PronouncePushParams struct {
+	Site    string          `json:"site"`
+	PilotID string          `json:"pilotId"`
+	Change  PronounceChange `json:"change"`
+}
+
+// PronouncePushResult answers pronounce.push: Applied, or Now — what the
+// site holds when it kept a newer one (the app adopts it). Answer the error
+// CodeNotFound when the pilot isn't on the site (nothing to tell it); any
+// other error (the site can't be reached) keeps the change waiting.
+type PronouncePushResult struct {
+	Applied bool             `json:"applied"`
+	Now     *PronounceChange `json:"now,omitempty"`
+}
+
+// PronounceFromSiteParams is pronounce.fromSite: the site's pronunciation of
+// one of this laptop's pilots (a refresh of the club's members).
+type PronounceFromSiteParams struct {
+	Site    string          `json:"site"`
+	PilotID string          `json:"pilotId"`
+	Change  PronounceChange `json:"change"`
+}
+
+// PronounceFromSiteResult says whether it was taken (it won).
+type PronounceFromSiteResult struct {
+	Applied bool `json:"applied"`
+}
+
+// PronounceFlushParams is pronounce.flush: tell the sites what waited for
+// one pilot ("" = every pilot), e.g. after the plugin's site was offline.
+type PronounceFlushParams struct {
+	PilotID string `json:"pilotId,omitempty"`
+}
