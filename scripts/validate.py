@@ -901,6 +901,8 @@ def check_against_base(base: str, reports: Dict[str, Report], changed: List[str]
         r = reports.get(folder_rel)
         if not r or not r.mf or not at_base.strip():
             continue  # a new plugin
+        if L.source_of(here):
+            continue  # from its own repository: check_against_registry compares it with the listed version
         try:
             old = json.loads(at_base)
         except Exception:
