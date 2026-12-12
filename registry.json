@@ -135,7 +135,7 @@
     {
       "id": "au.org.aufpv.platform",
       "name": "AUFPV platform",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "type": "integration",
       "description": "Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene.",
       "author": "fpv-race-pits",
@@ -373,14 +373,14 @@
       "icon": null,
       "screenshots": [],
       "homepage": "https://aufpv.org.au",
-      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.0.0",
-      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.0.0/README.md",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.1.0",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.1.0/README.md",
       "repo": "bob9/fpv-race-pits-plugin-aufpv",
-      "commit": "036257d91ca82ade2f397b2af59ac91c74b8a784",
+      "commit": "2c82bc86e571bb6620f574d5e2fd309edc6c0ede",
       "minAppVersion": "2.0.0-beta.223",
       "minHostVersion": "2.0.0-beta.223",
       "protocol": "1.2",
-      "whatsNew": "- AUFPV as its own plugin: everything the AUFPV integration built into fpv-race-pits did, installed from the plugin\n  registry (**Settings → Plugins → Browse plugins**). Without it, fpv-race-pits has nothing AUFPV in it.\n- Sign in with AUFPV, your AUFPV clubs and their events, meeting sync, publishing laps and results, lap corrections\n  and race control from the AUFPV website, goggles, pilot pack import, pasted rounds and AUFPV's OBS overlays.\n- Brackets stay the same on both sides: results and fixes made on AUFPV reach the laptop, and the laptop's reach\n  AUFPV. Fixes made on AUFPV days later still come through.\n- Needs fpv-race-pits 2.0.0-beta.223 or later.",
+      "whatsNew": "- **▶ Watch links on AUFPV:** every heat's YouTube link, placed in the video by the app, goes to the club's AUFPV\n  page, along with the meeting's stream. The links work while the heat is on air and afterwards.\n  - The links go again whenever they change: a heat starts or ends, the operator nudges or anchors a heat, a heat\n    video finishes uploading, or the broadcast goes live or ends.\n  - AUFPV keeps any link a person set on the website.\n  - The links go from the laptop even when the club website posts the meeting's results.\n  - Settings shows how the links stand, in one line under Sync.\n- Needs an AUFPV site with video links (`POST /dronedash/v2/watch-links`). On an older site the links wait without\n  holding anything else up, and go once the site has them.\n- Needs fpv-race-pits 2.0.0-beta.223 or later.",
       "downloadUrl": null,
       "sha256": null,
       "size": null,
@@ -388,33 +388,33 @@
       "signedBy": null,
       "artifacts": {
         "darwin-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-darwin-amd64.zip",
-          "sha256": "cb90586f008fcdcd15fa39358f24cd53915ff3924cde7283d00e7b6518ae83cf",
-          "size": 5505936,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.0-darwin-amd64.zip",
+          "sha256": "ca373ca05b157063bc145040355b79d6d8e78e62dbf8de415fcd7c1b0e1cafc7",
+          "size": 5525994,
           "minisig": null
         },
         "darwin-arm64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-darwin-arm64.zip",
-          "sha256": "594f0b1e4e083d2c8556fbeda8af9fbea94cd579444097aa1e4a581277352813",
-          "size": 5287170,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.0-darwin-arm64.zip",
+          "sha256": "236a33d1006c2508bcc6910a99c8845fc4ee3ed636ce1751d8765fa152f3acab",
+          "size": 5304892,
           "minisig": null
         },
         "linux-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-linux-amd64.zip",
-          "sha256": "0f5079be3048d56f9c654603c0a6d91162d0ca0ae4b83fc643a4095bf15a10fc",
-          "size": 5439630,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.0-linux-amd64.zip",
+          "sha256": "948a30746e531b8a6085acf6ff1730d0d465ab88fdbdc3b2c92e2a40093bc8ca",
+          "size": 5456999,
           "minisig": null
         },
         "linux-arm64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-linux-arm64.zip",
-          "sha256": "f35b022ff031c7955f88ec37e260f2868f9ae5e53ecd1f3597f12fd5d28f3db4",
-          "size": 5143483,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.0-linux-arm64.zip",
+          "sha256": "b6bd6521954457c712559f47f800b6268198bb5a3964480e3be912c80b456311",
+          "size": 5162110,
           "minisig": null
         },
         "windows-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.0.0-windows-amd64.zip",
-          "sha256": "f731e19397d5011c5159586da7065347e21d2e2329f4734a9e1c377f1fc46523",
-          "size": 5519143,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.0-windows-amd64.zip",
+          "sha256": "75a5e1699bd161e54a59d960889cd38444f16a1f5001417eae81500e90a05dc2",
+          "size": 5538656,
           "minisig": null
         }
       },
