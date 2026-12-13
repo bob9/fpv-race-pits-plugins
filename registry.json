@@ -135,7 +135,7 @@
     {
       "id": "au.org.aufpv.platform",
       "name": "AUFPV platform",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "type": "integration",
       "description": "Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene.",
       "author": "fpv-race-pits",
@@ -373,14 +373,14 @@
       "icon": null,
       "screenshots": [],
       "homepage": "https://aufpv.org.au",
-      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.1.1",
-      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.1.1/README.md",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.2.0",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.2.0/README.md",
       "repo": "bob9/fpv-race-pits-plugin-aufpv",
-      "commit": "97ad96b2cabc5d14810e23a63f0bad82f86579f1",
+      "commit": "ee0e95ab5d7d372cb300ac8e0293ab9c5e1bce7b",
       "minAppVersion": "2.0.0-beta.223",
       "minHostVersion": "2.0.0-beta.223",
       "protocol": "1.2",
-      "whatsNew": "- **▶ Watch links for meetings streamed before 1.1.0:** when the plugin starts (an update or a restart), every\n  meeting linked to AUFPV sends its links once, so heats raced and streamed before the links went to AUFPV get them\n  too. A set AUFPV already has isn't sent again.\n- Needs fpv-race-pits 2.0.0-beta.223 or later.",
+      "whatsNew": "- **MultiGP pilot IDs from AUFPV:** club members and the pilots in AUFPV's pilot pack bring the MultiGP pilot ID from\n  their AUFPV profile to their pilot in the app, so the app can register them in the club's MultiGP race and send\n  their results. A MultiGP pilot ID already set on the laptop is kept; one AUFPV set follows AUFPV.\n- Needs an AUFPV site that sends MultiGP pilot IDs (members feed `multigp_pilot_id`, pilot pack `MultiGP Pilot ID`\n  column). With an older site nothing changes.\n- The pilot pack's IDs need fpv-race-pits 2.0.0-beta.309 or later; an older app imports the pilots without them.\n  Still needs fpv-race-pits 2.0.0-beta.223 or later.",
       "downloadUrl": null,
       "sha256": null,
       "size": null,
@@ -388,33 +388,33 @@
       "signedBy": null,
       "artifacts": {
         "darwin-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.1-darwin-amd64.zip",
-          "sha256": "326c7e6e90e034cf059b71dc2dfcd4d310349b1f741b58f7e5f12fee5d21dc13",
-          "size": 5527150,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.0-darwin-amd64.zip",
+          "sha256": "c97dff94335924d41aa121260a33f29f99a58c0ec5546ce670b40313cdc6839b",
+          "size": 5529462,
           "minisig": null
         },
         "darwin-arm64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.1-darwin-arm64.zip",
-          "sha256": "90e3a58ca12cf0ebd7d556baf2c836254d9daea70251c0ece996de12a3139789",
-          "size": 5306733,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.0-darwin-arm64.zip",
+          "sha256": "cd92c5c961d23c91d728dcf95b5d819a1a7de8c10cb1a2132d3c92793903b876",
+          "size": 5308542,
           "minisig": null
         },
         "linux-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.1-linux-amd64.zip",
-          "sha256": "4f836a114f76556a775993631901b37d76294c51cdea6c2dc7ddb456c5e1f2a2",
-          "size": 5457727,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.0-linux-amd64.zip",
+          "sha256": "acada4849993cb549faf6752a1937d8cca46319badf585cd21fea8c65467a2e0",
+          "size": 5459543,
           "minisig": null
         },
         "linux-arm64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.1-linux-arm64.zip",
-          "sha256": "f6d09f8d01035719a502809f2a9eb7b8f62cb1bf73673da1217e5e2800b63ba1",
-          "size": 5163192,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.0-linux-arm64.zip",
+          "sha256": "4b9adc3c5c7ae8b7f1b36f4a731c0c8e1a29f9d36321b2280b141ef1963d7f70",
+          "size": 5164131,
           "minisig": null
         },
         "windows-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.1.1-windows-amd64.zip",
-          "sha256": "ab4761828fdd558c66ba9ae2804c27a9c0a1382330793ca883429fd9c2d3ed38",
-          "size": 5539033,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.0-windows-amd64.zip",
+          "sha256": "47200a84adc449f7189c25c4aacaf5dbbe5a42036273cb25843ecfc317315660",
+          "size": 5540424,
           "minisig": null
         }
       },
