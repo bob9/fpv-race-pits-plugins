@@ -135,7 +135,7 @@
     {
       "id": "au.org.aufpv.platform",
       "name": "AUFPV platform",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "type": "integration",
       "description": "Sign in with AUFPV, sync a meeting set up on AUFPV (pilots, classes, rounds and heats) into an event and keep it in step, publish results and laps to your club page, take lap corrections, and use every AUFPV OBS overlay as a stream scene.",
       "author": "fpv-race-pits",
@@ -373,14 +373,14 @@
       "icon": null,
       "screenshots": [],
       "homepage": "https://aufpv.org.au",
-      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.2.1",
-      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.2.1/README.md",
+      "sourceUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/tree/v1.3.0",
+      "readmeUrl": "https://github.com/bob9/fpv-race-pits-plugin-aufpv/blob/v1.3.0/README.md",
       "repo": "bob9/fpv-race-pits-plugin-aufpv",
-      "commit": "578e495215ff7f4a5945028bdf3da8f91e6fafb5",
+      "commit": "47f04c9bf1fc730fc83adfccf326855b06b4f8f8",
       "minAppVersion": "2.0.0-beta.223",
       "minHostVersion": "2.0.0-beta.223",
       "protocol": "1.2",
-      "whatsNew": "- **MultiGP pilot IDs for every member:** after updating, each club's next members refresh pulls every member once,\n  not only the ones whose AUFPV profile changed since the last refresh, so members who already had a MultiGP pilot ID\n  on AUFPV get it in the app too. 1.2.0 only brought the IDs of members who changed their profile afterwards.",
+      "whatsNew": "- **Your club's look, automatically:** each connected club's colours, fonts and logo from its AUFPV website go to\n  the app with the club's events. Open one of the club's events and race control, the big screen, pilots' phones and\n  the live stream (overlays and stream screens) all wear the club's look. With two clubs on one laptop, each club's\n  events wear that club's look. SVG logos work.\n  - Read from the club's public website (AUFPV's theme answer where the site has it, else the home page and its web\n    app manifest), again every half hour and when an event opens. Never during a heat.\n  - It's automatic: the club's events wear its look whatever skin the laptop wears, and the app's Skins page has one\n    switch to turn club looks off. A change made on the laptop while a club's look is on stays with that club.\n  - Offline, the last look stays. A club taken off the laptop has its look removed.\n- No new permissions. Needs fpv-race-pits 2.0.0-beta.337 or later (the version that adds c",
       "downloadUrl": null,
       "sha256": null,
       "size": null,
@@ -388,33 +388,33 @@
       "signedBy": null,
       "artifacts": {
         "darwin-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.1-darwin-amd64.zip",
-          "sha256": "bb6db135cfa05f9f148636df10bb3e189f199dab59c1e5beb26cb9a678835e74",
-          "size": 5529990,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.3.0-darwin-amd64.zip",
+          "sha256": "b3d133bd8218d421d8fe126636bfc5a3cde8997f0027bcebd2698963e88ab43d",
+          "size": 5588560,
           "minisig": null
         },
         "darwin-arm64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.1-darwin-arm64.zip",
-          "sha256": "874aa0110e07407e0f1e9200df71040c6c7a4818d7e884810ff2642405491f49",
-          "size": 5307874,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.3.0-darwin-arm64.zip",
+          "sha256": "f41266accf1139d448faf29d14b1f120ab49b2d5bf90bee86f17df32474e8779",
+          "size": 5367305,
           "minisig": null
         },
         "linux-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.1-linux-amd64.zip",
-          "sha256": "7b2fcaf9114f77f17953f0ff4ebe190b337f347265bf65d289e049fb750918e2",
-          "size": 5460251,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.3.0-linux-amd64.zip",
+          "sha256": "97a813bc9ccddc0af261ea3899b95d98ab7325b4e253d36494319fe52662c218",
+          "size": 5516443,
           "minisig": null
         },
         "linux-arm64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.1-linux-arm64.zip",
-          "sha256": "048df159d925ffe25b48f2f2852740b1e0c8d5403fa8ed3c2ef81e5547adc35c",
-          "size": 5164720,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.3.0-linux-arm64.zip",
+          "sha256": "2de6977b84b496c91433c77363e510a3faecfbd03f2997e3f07fb58076939f1c",
+          "size": 5218469,
           "minisig": null
         },
         "windows-amd64": {
-          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.2.1-windows-amd64.zip",
-          "sha256": "4cfe7b7ecd0d892dfc311ce66af68a4ac9f5000a705264e2fadaa7128dc4908f",
-          "size": 5540815,
+          "url": "https://raw.githubusercontent.com/bob9/fpv-race-pits-plugins/main/packages/au.org.aufpv.platform-1.3.0-windows-amd64.zip",
+          "sha256": "3f515a1a8ce91caccb9fab32130dfa7269c61fc5a4ca60dda4edaea994b9793c",
+          "size": 5598958,
           "minisig": null
         }
       },
